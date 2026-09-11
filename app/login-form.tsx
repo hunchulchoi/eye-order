@@ -28,6 +28,10 @@ export function LoginForm() {
       const result = await response.json() as LoginResult;
       if (!response.ok) throw new Error(result.error?.message ?? '로그인 정보를 확인해 주세요.');
       setPassword('');
+      if (result.data?.role === 'CLINIC') {
+        window.location.assign('/order');
+        return;
+      }
       setSuccess(result.data?.role === 'HQ'
         ? '본사 가상 계정으로 로그인되었습니다. 주문 관리 화면은 준비 중입니다.'
         : '거래처 가상 계정으로 로그인되었습니다. 주문 화면은 준비 중입니다.');

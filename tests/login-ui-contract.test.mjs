@@ -4,6 +4,8 @@ import test from 'node:test';
 
 const page = await readFile(new URL('../app/page.tsx', import.meta.url), 'utf8');
 const form = await readFile(new URL('../app/login-form.tsx', import.meta.url), 'utf8');
+const orderPage = await readFile(new URL('../app/order/page.tsx', import.meta.url), 'utf8');
+const chooser = await readFile(new URL('../app/order/order-type-chooser.tsx', import.meta.url), 'utf8');
 
 test('provides a real, clearly virtual login entry point', () => {
   assert.match(page, /LoginForm/);
@@ -21,4 +23,15 @@ test('submits only credentials to the existing session endpoint and exposes load
   assert.match(form, /loginId, password/);
   assert.match(form, /로그인 중/);
   assert.match(form, /disabled=\{isSubmitting\}/);
+  assert.match(form, /window\.location\.assign\('\/order'\)/);
+});
+
+test('keeps the order-type chooser server-authenticated and clinic-only', () => {
+  assert.match(orderPage, /await cookies\(\)/);
+  assert.match(orderPage, /sessionCookieName\(\)/);
+  assert.match(orderPage, /getSession\(token\)/);
+  assert.match(orderPage, /session\.role !== 'CLINIC'/);
+  assert.match(chooser, /렌즈 주문/);
+  assert.match(chooser, /용액 주문/);
+  assert.match(chooser, /aria-pressed/);
 });
