@@ -16,6 +16,16 @@ export function requireHqScope(session: Session | null) {
   return session;
 }
 
+export function assertClinicOwned(resourceClinicId: string, session: Session | null) {
+  const clinicId = requireClinic(session);
+  if (clinicId !== resourceClinicId) throw new Error('ORDER_NOT_FOUND');
+  return clinicId;
+}
+
+export function prohibitClinicAccessToHqRoute(session: Session | null) {
+  return requireHqScope(session);
+}
+
 /** Every clinic order query must bind this returned value; never accept it from URL/body. */
 export function clinicOrderWhere(clinicId: string) {
   return { text: 'WHERE o.clinic_id = $1', values: [clinicId] };

@@ -9,6 +9,8 @@ test('keeps clinic identity server-derived and hides unauthorized order existenc
   assert.match(tenant, /ORDER_NOT_FOUND/);
   assert.match(tenant, /session\.clinicId/);
   assert.match(tenant, /WHERE o\.clinic_id = \$1/);
+  assert.match(tenant, /assertClinicOwned/);
+  assert.match(tenant, /prohibitClinicAccessToHqRoute/);
   assert.doesNotMatch(tenant, /request\.json\(\).*clinicId/s);
 });
 test('binds order detail to the session clinic instead of a caller-provided clinic id', () => {
