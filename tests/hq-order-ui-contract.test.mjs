@@ -30,6 +30,9 @@ test('uses the HQ-only list API with filters and no price projection', () => {
   assert.match(list, /\/api\/v1\/admin\/orders/);
   assert.match(list, /clinicName/);
   assert.match(list, /value="SUBMITTED"/);
+  assert.match(list, /placeholder="주문 상품 또는 거래처 검색"/);
+  assert.match(list, /params\.set\('q', debouncedQuery\)/);
+  assert.match(list, /250/);
   assert.match(list, /data-status/);
   assert.doesNotMatch(list, /price|amount/i);
 });

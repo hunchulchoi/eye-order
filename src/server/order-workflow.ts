@@ -15,6 +15,7 @@ const CANCEL_REASON_CODES = new Set(['CLINIC_REQUEST', 'HQ_REQUEST', 'DEMO_CORRE
 const CORRECTION_REASON_CODES = new Set(['TRACKING_CORRECTION', 'DEMO_CORRECTION']);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const hqPageSize = 50;
+export const SEARCH_QUERY_MINIMUM_LENGTH = 2;
 
 function validation(field?: string) { const error = new Error('VALIDATION_ERROR'); Object.assign(error, { field }); return error; }
 function optionalText(value: unknown, max: number, field: string) {
@@ -28,9 +29,11 @@ export function parseHqOrderFilters(url: URL) {
   const status = url.searchParams.get('status') ?? undefined;
   const from = url.searchParams.get('from') ?? undefined;
   const to = url.searchParams.get('to') ?? undefined;
+  const searchText = url.searchParams.get('q')?.replaceAll(/\s+/g, '') ?? '';
+  const query = searchText || undefined;
   const page = Number(url.searchParams.get('page') ?? '1');
-  if ((type && !ORDER_TYPES.has(type)) || (status && !ORDER_STATUSES.has(status)) || (from && !datePattern.test(from)) || (to && !datePattern.test(to)) || !Number.isInteger(page) || page < 1 || page > 1000 || (from && to && from > to)) throw validation();
-  return { type, status, from, to, page };
+  if ((type && !ORDER_TYPES.has(type)) || (status && !ORDER_STATUSES.has(status)) || (from && !datePattern.test(from)) || (to && !datePattern.test(to)) || (query && ([...query].length < SEARCH_QUERY_MINIMUM_LENGTH || [...query].length > 100)) || !Number.isInteger(page) || page < 1 || page > 1000 || (from && to && from > to)) throw validation();
+  return { type, status, from, to, query, page };
 }
 
 function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
@@ -40,6 +43,20 @@ function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
   if (filters.status) { values.push(filters.status); conditions.push(`o.status = $${values.length}`); }
   if (filters.from) { values.push(filters.from); conditions.push(`o.submitted_at >= $${values.length}::date`); }
   if (filters.to) { values.push(filters.to); conditions.push(`o.submitted_at < $${values.length}::date + interval '1 day'`); }
+  if (filters.query) {
+    values.push(filters.query);
+    const queryIndex = values.length;
+    conditions.push(`(
+      regexp_replace(lower(c.name), '\\s', '', 'g') = lower($${queryIndex})
+      OR regexp_replace(lower(c.name), '\\s', '', 'g') LIKE lower($${queryIndex}) || '%'
+      OR regexp_replace(lower(o.product_name_snapshot), '\\s', '', 'g') = lower($${queryIndex})
+      OR regexp_replace(lower(o.product_name_snapshot), '\\s', '', 'g') LIKE lower($${queryIndex}) || '%'
+      OR korean_initials(c.name) = $${queryIndex}
+      OR korean_initials(c.name) LIKE $${queryIndex} || '%'
+      OR korean_initials(o.product_name_snapshot) = $${queryIndex}
+      OR korean_initials(o.product_name_snapshot) LIKE $${queryIndex} || '%'
+    )`);
+  }
   return { text: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', values };
 }
 
@@ -55,7 +72,7 @@ export async function listHqOrders(filters: ReturnType<typeof parseHqOrderFilter
        ORDER BY o.submitted_at DESC, o.id DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
       values,
     ),
-    pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o ${scope.text}`, scope.values),
+    pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o JOIN clinics c ON c.id = o.clinic_id ${scope.text}`, scope.values),
   ]);
   return { data: rows.rows, meta: { page: filters.page, pageSize: hqPageSize, total: Number(count.rows[0].total) } };
 }
