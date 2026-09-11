@@ -27,7 +27,7 @@
 | --- | --- |
 | 실행 | [로컬 개발](../local-development.md), [백업·복구 초안](../operations/local-backup-recovery.md) |
 | 데이터/상태/권한 | [MVP 계약](../design/mvp-contract.md), [OpenAPI](../api/openapi.yaml), [기본값 추적표](../mvp-baseline.md) |
-| 검증 | [T17 회귀 기록](../verification/t17-regression.md), [T24 검색 측정](../verification/t24-hq-search-performance.md), [T26 접근성 점검](../verification/t26-theme-accessibility.md) |
+| 검증 | [T17 회귀 기록](../verification/t17-regression.md), [T18 반응형·성능](../verification/t18-responsive-performance.md), [T19 백업·복구](../verification/t19-local-backup-recovery.md), [T24 검색 측정](../verification/t24-hq-search-performance.md), [T26 접근성 점검](../verification/t26-theme-accessibility.md) |
 | 운영/확장 | [T20 운영 후보](../research/t20-operation-options.md), [T23 확장 경계](../research/t23-extension-boundaries.md) |
 
 ## 요구사항·작업·테스트 추적
@@ -45,6 +45,6 @@
 ## 남은 질문과 검증 상태
 
 - T17: 새 로컬 데모 볼륨에서 Compose bootstrap 재현 검증은 데이터 볼륨 초기화 승인 대기다.
-- T18: 1,000 주문·동시 10 요청·Excel 시간 목표와 브라우저 기반 반응형 검증이 남아 있다.
-- T19: 백업 복구 절차의 새 볼륨 복구 실증이 남아 있다.
+- T18: 로컬 1,000 주문·동시 10 요청·Excel 및 브라우저 반응형 증거를 기록했다. 이는 운영 성능·SLA 주장이 아니다.
+- T19: 로컬 백업·격리 복구 실증을 기록했다. 복구 DB는 조사용으로 유지하며, 삭제는 별도 승인 사항이다.
 - 실제 제품표·Excel 양식·계정 정책·개인정보·SLA/RPO/RTO는 고객 확인 전이며, 이 데모가 고객 납품 또는 운영 준비 완료라는 주장을 하지 않는다.
