@@ -97,6 +97,16 @@ export async function issueAccount(input: { loginId: string; password: string; r
   return result.rows[0];
 }
 
+/** HQ-only account projection; never return password hashes or session tokens. */
+export async function listHqAccounts() {
+  return (await databasePool().query(
+    `SELECT a.id, a.login_id AS "loginId", a.role, a.clinic_id AS "clinicId", a.status,
+            c.name AS "clinicName", a.created_at AS "createdAt"
+     FROM accounts a LEFT JOIN clinics c ON c.id = a.clinic_id
+     ORDER BY a.created_at DESC, a.id DESC`,
+  )).rows;
+}
+
 export async function resetPassword(accountId: string, password: string) {
   const { hashPassword } = await import('./password');
   const updated = await databasePool().query('UPDATE accounts SET password_hash = $1, updated_at = now() WHERE id = $2', [await hashPassword(password), accountId]);

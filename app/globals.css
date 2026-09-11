@@ -150,6 +150,17 @@ main { display: flex; flex: 1; }
 .export-panel label { display: grid; gap: .35rem; font-size: .875rem; font-weight: 800; }
 .export-panel select, .export-panel input { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
 .export-panel .submit-order { grid-column: 1 / -1; }
+.account-panel { width: min(840px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
+.account-panel h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+.account-panel > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
+.account-panel form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 2rem; }
+.account-panel label { display: grid; gap: .35rem; font-size: .875rem; font-weight: 800; }
+.account-panel input, .account-panel select { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.account-panel .submit-order { grid-column: 1 / -1; }
+.account-panel h2 { margin: 2.5rem 0 1rem; font-size: 1.25rem; }
+.account-list { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.account-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); }
+.account-list li div { display: grid; gap: .25rem; }.account-list span { color: var(--muted); font-size: .875rem; }.account-list button { min-height: 38px; padding: .45rem .7rem; border: 1px solid #be123c; border-radius: .5rem; color: #9f1239; background: #fff1f2; font: inherit; font-weight: 800; cursor: pointer; }
 .login-form:has(.login-message:not(:empty)) .login-message:not(:empty) { padding-top: .125rem; }
 .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: clamp(3rem, 7vw, 6rem); }
 .flow article { min-width: 0; padding: 1.5rem 0; border-top: 1px solid var(--border); }
@@ -162,4 +173,4 @@ main { display: flex; flex: 1; }
 .footer-detail { color: #cbd5e1; }
 @media (max-width: 480px) { .site-header { min-height: 64px; padding: .5rem 1rem; } .brand img { width: 116px; height: 40px; } .brand-context { font-size: .75rem; } .demo-banner { align-items: flex-start; font-size: .8125rem; } }
 @media (max-width: 800px) { .home-intro { grid-template-columns: 1fr; align-items: stretch; } }
-@media (max-width: 640px) { .home, .order-chooser, .lens-order, .clinic-orders, .hq-orders, .master-data, .price-panel, .export-panel { padding-inline: 1rem; } .flow { grid-template-columns: 1fr; gap: 0; } .home-actions { display: grid; grid-template-columns: 1fr; } .login-form { padding: 1.25rem; } .order-type-option { grid-template-columns: 1fr; gap: .5rem; } .order-type-option small { grid-column: auto; } .eye-fields, .order-filters, .master-columns, .export-panel form { grid-template-columns: 1fr; } .order-detail > div { grid-template-columns: 1fr; gap: .25rem; } }
+@media (max-width: 640px) { .home, .order-chooser, .lens-order, .clinic-orders, .hq-orders, .master-data, .price-panel, .export-panel, .account-panel { padding-inline: 1rem; } .flow { grid-template-columns: 1fr; gap: 0; } .home-actions { display: grid; grid-template-columns: 1fr; } .login-form { padding: 1.25rem; } .order-type-option { grid-template-columns: 1fr; gap: .5rem; } .order-type-option small { grid-column: auto; } .eye-fields, .order-filters, .master-columns, .export-panel form, .account-panel form { grid-template-columns: 1fr; } .order-detail > div { grid-template-columns: 1fr; gap: .25rem; } }
