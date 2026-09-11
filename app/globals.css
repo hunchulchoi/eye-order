@@ -140,6 +140,11 @@ main { display: flex; flex: 1; }
 .master-data > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
 .master-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; margin-top: 2.5rem; }
 .master-columns h2 { margin: 0; font-size: 1.25rem; }
+.master-create { display: grid; gap: .75rem; margin-top: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.master-create label { display: grid; gap: .35rem; color: var(--text); font-size: .875rem; font-weight: 800; }
+.master-create input, .master-create select { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.master-create input:focus-visible, .master-create select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.master-create .submit-order { justify-self: start; }
 .master-columns ul { display: grid; gap: 0; padding: 0; margin: 1rem 0 0; list-style: none; }
 .master-columns li { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--border); }
 .master-columns li div { display: grid; gap: .25rem; }
