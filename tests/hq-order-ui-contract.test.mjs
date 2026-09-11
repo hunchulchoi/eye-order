@@ -5,11 +5,23 @@ import test from 'node:test';
 const login = await readFile(new URL('../app/login-form.tsx', import.meta.url), 'utf8');
 const page = await readFile(new URL('../app/admin/orders/page.tsx', import.meta.url), 'utf8');
 const list = await readFile(new URL('../app/admin/orders/hq-order-list.tsx', import.meta.url), 'utf8');
+const detailPage = await readFile(new URL('../app/admin/orders/[orderId]/page.tsx', import.meta.url), 'utf8');
+const detail = await readFile(new URL('../app/admin/orders/[orderId]/hq-order-detail.tsx', import.meta.url), 'utf8');
 
 test('routes an HQ session to a server-protected HQ order list', () => {
   assert.match(login, /window\.location\.assign\('\/admin\/orders'\)/);
   assert.match(page, /await cookies\(\)/);
   assert.match(page, /session\.role !== 'HQ'/);
+});
+
+test('keeps HQ transitions, shipment, and conflict reload inside the existing protected APIs', () => {
+  assert.match(detailPage, /session\.role !== 'HQ'/);
+  assert.match(detail, /\/api\/v1\/admin\/orders\/\$\{orderId\}/);
+  assert.match(detail, /\/transitions/);
+  assert.match(detail, /\/shipment/);
+  assert.match(detail, /version/);
+  assert.match(detail, /load\(\)/);
+  assert.match(detail, /trackingNo/);
 });
 
 test('uses the HQ-only list API with filters and no price projection', () => {

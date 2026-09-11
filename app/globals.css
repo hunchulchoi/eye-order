@@ -107,6 +107,17 @@ main { display: flex; flex: 1; }
 .hq-order-table th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-size: .8125rem; }
 .hq-order-table td { font-size: .9375rem; }
 .hq-order-table small { display: block; margin-top: .25rem; color: var(--primary); font-weight: 800; }
+.hq-order-table a { color: var(--primary); font-weight: 800; text-underline-offset: .2em; }
+.hq-actions { display: grid; gap: .5rem; margin-top: 1.5rem; }
+.shipment-form { display: grid; gap: .75rem; max-width: 520px; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.shipment-form h2, .event-title { margin: 0 0 .25rem; font-size: 1.25rem; }
+.shipment-form label { display: grid; gap: .35rem; font-size: .875rem; font-weight: 800; }
+.shipment-form input { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.event-title { margin-top: 2.5rem; }
+.event-list { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.event-list li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .875rem 0; border-top: 1px solid var(--border); }
+.event-list span, .event-list time { color: var(--muted); font-size: .875rem; }
+.event-list time { grid-column: 1 / -1; }
 .login-form:has(.login-message:not(:empty)) .login-message:not(:empty) { padding-top: .125rem; }
 .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: clamp(3rem, 7vw, 6rem); }
 .flow article { min-width: 0; padding: 1.5rem 0; border-top: 1px solid var(--border); }
