@@ -9,7 +9,8 @@ export async function GET(request: Request) {
     requireClinic(await sessionFromRequest(request));
     const type = new URL(request.url).searchParams.get('type');
     if (type !== 'LENS' && type !== 'SOLUTION') throw new Error('VALIDATION_ERROR');
-    return NextResponse.json({ data: await listOrderableProducts(type) });
+    const products = await listOrderableProducts(type);
+    return NextResponse.json({ data: products.map((product) => ({ ...product, imageUrl: product.imageKey ? `/api/v1/products/${product.id}/image` : null, imageKey: undefined })) });
   } catch (error) {
     const code = error instanceof Error ? error.message : 'VALIDATION_ERROR';
     const status = code === 'ORDER_NOT_FOUND' ? 404 : 422;

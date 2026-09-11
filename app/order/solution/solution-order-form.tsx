@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
-type Product = { id: string; name: string };
+type Product = { id: string; name: string; imageUrl?: string | null };
 type Receipt = { orderNo: string; status: string };
 
 export function SolutionOrderForm() {
@@ -18,6 +18,7 @@ export function SolutionOrderForm() {
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const selectedProduct = products.find((product) => product.id === productId);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,6 +65,7 @@ export function SolutionOrderForm() {
       <form className="lens-form" onSubmit={submit}>
         <label htmlFor="solution-product">가상 상품</label>
         <select id="solution-product" value={productId} onChange={(event) => setProductId(event.target.value)} required disabled={!products.length}><option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select>
+        {selectedProduct?.imageUrl && <div className="selected-product-image"><img src={selectedProduct.imageUrl} alt="" width="72" height="72" /><span>{selectedProduct.name}의 가상 상품 이미지</span></div>}
         <label htmlFor="box-quantity">수량 <span>(BOX)</span><input id="box-quantity" type="number" value={boxQuantity} onChange={(event) => setBoxQuantity(event.target.value)} min="1" max="999" step="1" required /></label>
         <fieldset><legend>배송 방식</legend><div className="delivery-choice"><label><input type="radio" name="delivery" checked={deliveryType === 'CLINIC'} onChange={() => setDeliveryType('CLINIC')} /> 거래처 수령</label><label><input type="radio" name="delivery" checked={deliveryType === 'DIRECT'} onChange={() => setDeliveryType('DIRECT')} /> 직접 배송</label></div></fieldset>
         {deliveryType === 'DIRECT' && <div className="delivery-fields"><label>수령인<input value={recipient} onChange={(event) => setRecipient(event.target.value)} maxLength={100} required /></label><label>연락처<input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={30} required /></label><label>주소<input value={address} onChange={(event) => setAddress(event.target.value)} maxLength={300} required /></label></div>}

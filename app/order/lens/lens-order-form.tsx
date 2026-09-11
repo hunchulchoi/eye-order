@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
-type Product = { id: string; name: string };
+type Product = { id: string; name: string; imageUrl?: string | null };
 type Eye = { baseCurve: number; power: number; diameter: number; color: 'CLEAR' | 'BLUE'; engraving: string };
 type Receipt = { orderNo: string; status: string };
 
@@ -25,6 +25,7 @@ export function LensOrderForm() {
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const selectedProduct = products.find((product) => product.id === productId);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,6 +83,7 @@ export function LensOrderForm() {
         <select id="lens-product" value={productId} onChange={(event) => setProductId(event.target.value)} required disabled={!products.length}>
           <option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
         </select>
+        {selectedProduct?.imageUrl && <div className="selected-product-image"><img src={selectedProduct.imageUrl} alt="" width="72" height="72" /><span>{selectedProduct.name}의 가상 상품 이미지</span></div>}
         <fieldset><legend>입력할 눈</legend><label className="check-label"><input type="checkbox" checked={includeLeft} onChange={(event) => setIncludeLeft(event.target.checked)} /> 양안 입력</label></fieldset>
         <EyeFields title="오른쪽 눈 (R)" eye={right} onChange={(field, value) => updateEye('right', field, value)} />
         {includeLeft && <EyeFields title="왼쪽 눈 (L)" eye={left} onChange={(field, value) => updateEye('left', field, value)} />}

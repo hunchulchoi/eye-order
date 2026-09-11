@@ -66,6 +66,8 @@ main { display: flex; flex: 1; }
 .lens-form > label, .lens-form legend, .lens-form .delivery-fields label { font-size: .875rem; font-weight: 800; }
 .lens-form select, .lens-form input, .lens-form textarea { width: 100%; min-height: 44px; margin-top: .35rem; padding: .6rem .7rem; color: var(--text); border: 1px solid #94a3b8; border-radius: .625rem; background: var(--surface); font: inherit; }
 .lens-form textarea { min-height: 92px; resize: vertical; }
+.selected-product-image { display: flex; align-items: center; gap: .75rem; min-height: 72px; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.selected-product-image img { width: 72px; height: 72px; border-radius: .75rem; object-fit: cover; background: var(--notice-bg); }
 .lens-form select:focus-visible, .lens-form input:focus-visible, .lens-form textarea:focus-visible, .submit-order:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .lens-form fieldset { display: grid; gap: .75rem; margin: 1rem 0 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border); }
 .check-label, .delivery-choice label { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); }
@@ -144,6 +146,10 @@ main { display: flex; flex: 1; }
 .master-columns li span { color: var(--muted); font-size: .875rem; }
 .master-columns li button { grid-column: 1 / -1; justify-self: start; min-height: 38px; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: .5rem; color: var(--notice-text); background: var(--notice-bg); font: inherit; font-weight: 800; cursor: pointer; }
 .master-columns li button:disabled { cursor: wait; opacity: .65; }
+.product-entry { display: flex !important; align-items: center; gap: .75rem; }
+.product-entry img, .product-image-placeholder { flex: 0 0 48px; width: 48px; height: 48px; border-radius: .625rem; object-fit: cover; background: var(--notice-bg); }
+.image-upload { grid-column: 1 / -1; display: grid; gap: .35rem; justify-self: start; color: var(--muted); font-size: .8125rem; font-weight: 800; }
+.image-upload input { max-width: 100%; color: var(--text); font: inherit; }
 .price-panel { width: min(760px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
 .price-panel h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
 .price-panel > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }

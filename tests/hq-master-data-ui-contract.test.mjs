@@ -15,6 +15,9 @@ test('reads HQ-only products and clinics and changes only their active state', (
   assert.match(panel, /\/api\/v1\/admin\/products/);
   assert.match(panel, /method: 'PATCH'/);
   assert.match(panel, /saleStatus/);
+  assert.match(panel, /FormData/);
+  assert.match(panel, /\/image/);
+  assert.match(panel, /accept="image\/jpeg,image\/png,image\/webp"/);
   assert.match(panel, /status/);
   assert.doesNotMatch(panel, /amount/i);
   assert.doesNotMatch(panel, /api\/v1\/admin\/clinics\/.*\/prices/);

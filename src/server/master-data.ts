@@ -67,7 +67,7 @@ export async function deleteClinic(clinicId: string) {
 
 export async function listProducts() {
   return (await databasePool().query(
-    `SELECT id, type, name, sale_status AS "saleStatus", option_profile AS "optionProfile",
+    `SELECT id, type, name, sale_status AS "saleStatus", option_profile AS "optionProfile", image_key AS "imageKey",
             created_at AS "createdAt", updated_at AS "updatedAt"
      FROM products ORDER BY type ASC, name ASC`,
   )).rows;
@@ -76,7 +76,7 @@ export async function listProducts() {
 /** Clinic ordering catalog: active products only, deliberately without price fields. */
 export async function listOrderableProducts(type: 'LENS' | 'SOLUTION') {
   return (await databasePool().query(
-    `SELECT id, type, name, option_profile AS "optionProfile"
+    `SELECT id, type, name, option_profile AS "optionProfile", image_key AS "imageKey"
      FROM products WHERE type = $1 AND sale_status = 'ACTIVE' ORDER BY name ASC`, [type],
   )).rows;
 }

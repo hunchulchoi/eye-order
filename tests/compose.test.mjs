@@ -15,6 +15,12 @@ test('pins local PostgreSQL and waits for it before bootstrap', () => {
   assert.match(compose, /NODE_ENV: production/);
 });
 
+test('uses a local MinIO-compatible store for demo product images only', () => {
+  assert.match(compose, /minio\/minio:RELEASE\.2025-04-22T22-12-26Z/);
+  assert.match(compose, /S3_ENDPOINT: http:\/\/minio:9000/);
+  assert.match(compose, /minio-data:\/data/);
+});
+
 test('uses a migration schema with the demo order constraints', () => {
   for (const table of ['clinics', 'accounts', 'products', 'orders', 'lens_eyes', 'solution_details', 'order_events', 'idempotency_records']) {
     assert.match(migration, new RegExp(`CREATE TABLE ${table}`));

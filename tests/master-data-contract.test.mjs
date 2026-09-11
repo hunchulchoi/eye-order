@@ -8,6 +8,8 @@ const clinicRoute = await readFile(new URL('../app/api/v1/admin/clinics/[clinicI
 const pricesRoute = await readFile(new URL('../app/api/v1/admin/clinics/[clinicId]/prices/route.ts', import.meta.url), 'utf8');
 const productsRoute = await readFile(new URL('../app/api/v1/admin/products/route.ts', import.meta.url), 'utf8');
 const productRoute = await readFile(new URL('../app/api/v1/admin/products/[productId]/route.ts', import.meta.url), 'utf8');
+const productImageRoute = await readFile(new URL('../app/api/v1/admin/products/[productId]/image/route.ts', import.meta.url), 'utf8');
+const productImage = await readFile(new URL('../src/server/product-images.ts', import.meta.url), 'utf8');
 
 test('keeps master data and recorded prices inside the HQ server boundary', () => {
   for (const source of [clinicsRoute, clinicRoute, pricesRoute, productsRoute, productRoute]) {
@@ -36,4 +38,16 @@ test('uses a distinct HQ-only clinic price endpoint and does not put price in pr
   assert.match(pricesRoute, /session\.accountId/);
   assert.doesNotMatch(productsRoute, /amount|price/i);
   assert.doesNotMatch(productRoute, /amount|price/i);
+});
+
+test('keeps product image uploads inside the HQ boundary and serves them only to authenticated sessions', () => {
+  assert.match(productImageRoute, /assertSameOrigin/);
+  assert.match(productImageRoute, /prohibitClinicAccessToHqRoute/);
+  assert.match(productImageRoute, /putProductImage/);
+  assert.match(productImage, /image\/jpeg/);
+  assert.match(productImage, /image\/png/);
+  assert.match(productImage, /image\/webp/);
+  assert.match(productImage, /products\/\$\{productId\}\/thumbnail/);
+  assert.match(productImage, /S3_SECRET_KEY/);
+  assert.doesNotMatch(productImage, /NEXT_PUBLIC_/);
 });

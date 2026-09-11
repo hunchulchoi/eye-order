@@ -11,8 +11,10 @@ docker compose up --build
 
 - 앱: `http://localhost:3000`
 - PostgreSQL 18.6은 로컬호스트의 기본 `55432` 포트에만 바인딩된다.
+- MinIO 호환 상품 이미지 저장소는 로컬호스트의 기본 `59000` 포트(콘솔 `59001`)에만 바인딩되며, Compose가 전용 demo 버킷을 자동 생성한다.
 - `bootstrap` 서비스는 DB healthcheck 뒤 SQL migration과 결정적 demo seed를 한 번 수행한다.
 - seed 내용은 가상 안과 A/B, 본사/중지 가상 계정, 렌즈 6개·용액 4개, 주문 상태 5종이다. 가상 데이터임을 화면 안내와 DB의 `is_demo` 값으로 명시한다.
+- 본사 상품 관리에서 JPEG·PNG·WebP(최대 5MiB)를 등록할 수 있다. MinIO 접속 키는 서버 컨테이너에만 있으며, 로그인 세션 없는 이미지 조회는 거부된다.
 
 ## 재현·검증
 
