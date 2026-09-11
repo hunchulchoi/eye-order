@@ -12,6 +12,7 @@ const TRANSITIONS: Record<string, Set<string>> = {
   READY: new Set(['CANCELLED']),
 };
 const CANCEL_REASON_CODES = new Set(['CLINIC_REQUEST', 'HQ_REQUEST', 'DEMO_CORRECTION']);
+const CORRECTION_REASON_CODES = new Set(['TRACKING_CORRECTION', 'DEMO_CORRECTION']);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const hqPageSize = 50;
 
@@ -138,5 +139,54 @@ export async function editClinicOrder(orderId: string, clinicId: string, actorId
     const audit = auditMetadata({ action: 'CLINIC_ORDER_EDITED', requestId: `req_demo_${randomUUID()}` });
     await client.query(`INSERT INTO order_events (order_id, actor_id, actor_role, action, request_id) VALUES ($1, $2, 'CLINIC', $3, $4)`, [orderId, actorId, audit.action, audit.requestId]);
     return updated.rows[0];
+  });
+}
+
+export async function shipHqOrder(orderId: string, actorId: string, value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw validation();
+  const body = value as Record<string, unknown>;
+  if (!Number.isInteger(body.version)) throw validation('version');
+  const carrier = optionalText(body.carrier, 100, 'carrier');
+  const trackingNo = optionalText(body.trackingNo, 100, 'trackingNo');
+  if (!carrier || !trackingNo) throw validation(!carrier ? 'carrier' : 'trackingNo');
+  return withTransaction(async (client) => {
+    const order = await client.query<{ status: string; version: number }>('SELECT status, version FROM orders WHERE id = $1', [orderId]);
+    const current = order.rows[0];
+    if (!current) throw new Error('ORDER_NOT_FOUND');
+    if (current.version !== body.version) throw new Error('VERSION_CONFLICT');
+    if (current.status !== 'READY') throw new Error('INVALID_TRANSITION');
+    const existing = await client.query('SELECT 1 FROM shipments WHERE order_id = $1', [orderId]);
+    if (existing.rowCount) throw new Error('SHIPMENT_ALREADY_EXISTS');
+    await client.query('INSERT INTO shipments (order_id, carrier, tracking_no) VALUES ($1, $2, $3)', [orderId, carrier, trackingNo]);
+    const updated = await client.query<{ status: string; version: number }>(
+      `UPDATE orders SET status = 'SHIPPED', version = version + 1, updated_at = now()
+       WHERE id = $1 AND version = $2 AND status = 'READY' RETURNING status, version`, [orderId, body.version],
+    );
+    if (!updated.rows[0]) throw new Error('VERSION_CONFLICT');
+    const audit = auditMetadata({ action: 'ORDER_SHIPPED', fromStatus: 'READY', toStatus: 'SHIPPED', requestId: `req_demo_${randomUUID()}` });
+    await client.query(
+      `INSERT INTO order_events (order_id, actor_id, actor_role, action, from_status, to_status, request_id)
+       VALUES ($1, $2, 'HQ', $3, $4, $5, $6)`, [orderId, actorId, audit.action, audit.fromStatus, audit.toStatus, audit.requestId],
+    );
+    return { ...updated.rows[0], shipment: { carrier, trackingNo } };
+  });
+}
+
+export async function recordHqShipmentCorrection(orderId: string, actorId: string, value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw validation();
+  const body = value as Record<string, unknown>;
+  if (typeof body.reasonCode !== 'string' || !CORRECTION_REASON_CODES.has(body.reasonCode)) throw validation('reasonCode');
+  return withTransaction(async (client) => {
+    const order = await client.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [orderId]);
+    if (!order.rows[0]) throw new Error('ORDER_NOT_FOUND');
+    if (order.rows[0].status !== 'SHIPPED') throw new Error('INVALID_TRANSITION');
+    const result = await client.query(
+      `INSERT INTO order_corrections (order_id, actor_id, reason, changed_fields)
+       VALUES ($1, $2, $3, $4::jsonb) RETURNING id`,
+      [orderId, actorId, body.reasonCode, JSON.stringify({ kind: 'SHIPMENT_CORRECTION_RECORDED' })],
+    );
+    const audit = auditMetadata({ action: 'SHIPMENT_CORRECTION_RECORDED', requestId: `req_demo_${randomUUID()}` });
+    await client.query(`INSERT INTO order_events (order_id, actor_id, actor_role, action, reason, request_id) VALUES ($1, $2, 'HQ', $3, $4, $5)`, [orderId, actorId, audit.action, body.reasonCode, audit.requestId]);
+    return { id: result.rows[0].id };
   });
 }
