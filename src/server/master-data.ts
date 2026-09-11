@@ -73,6 +73,14 @@ export async function listProducts() {
   )).rows;
 }
 
+/** Clinic ordering catalog: active products only, deliberately without price fields. */
+export async function listOrderableProducts(type: 'LENS' | 'SOLUTION') {
+  return (await databasePool().query(
+    `SELECT id, type, name, option_profile AS "optionProfile"
+     FROM products WHERE type = $1 AND sale_status = 'ACTIVE' ORDER BY name ASC`, [type],
+  )).rows;
+}
+
 export async function createProduct(input: ProductInput) {
   if (!['LENS', 'SOLUTION'].includes(input.type)) throw new Error('VALIDATION_ERROR');
   const name = requiredText(input.name, 120);

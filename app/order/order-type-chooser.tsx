@@ -27,7 +27,10 @@ export function OrderTypeChooser() {
         ))}
       </div>
       <p className="order-choice" aria-live="polite">
-        {selectedType ? `${selectedType.title}을(를) 선택했습니다. 상세 입력 화면은 다음 구현 항목입니다.` : '선택한 주문 유형은 아직 없습니다.'}
+        {selectedType ? selectedType.value === 'LENS'
+          ? <a href="/order/lens">렌즈 주문 입력을 계속합니다.</a>
+          : '용액 주문 입력 화면은 다음 구현 항목입니다.'
+          : '선택한 주문 유형은 아직 없습니다.'}
       </p>
       <aside className="order-demo-note" role="note"><strong>가상 주문 안내</strong><span>이 흐름은 서비스 체험용입니다. 실제 제품, 처방, 결제, 재고 또는 배송 요청을 만들지 않습니다.</span></aside>
     </section>
