@@ -1,0 +1,76 @@
+'use client';
+
+import { FormEvent, useEffect, useRef, useState } from 'react';
+
+type Product = { id: string; name: string };
+type Receipt = { orderNo: string; status: string };
+
+export function SolutionOrderForm() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productId, setProductId] = useState('');
+  const [boxQuantity, setBoxQuantity] = useState('1');
+  const [deliveryType, setDeliveryType] = useState<'CLINIC' | 'DIRECT'>('CLINIC');
+  const [recipient, setRecipient] = useState('');
+  const [contact, setContact] = useState('');
+  const [address, setAddress] = useState('');
+  const [memo, setMemo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const idempotencyKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/v1/products?type=SOLUTION', { credentials: 'same-origin', signal: controller.signal })
+      .then(async (response) => {
+        const payload = await response.json() as { data?: Product[] };
+        if (!response.ok) throw new Error();
+        setProducts(payload.data ?? []);
+      })
+      .catch(() => { if (!controller.signal.aborted) setError('주문 가능한 가상 상품을 불러오지 못했습니다. 다시 시도해 주세요.'); });
+    return () => controller.abort();
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setError('');
+    setReceipt(null);
+    setIsSubmitting(true);
+    const key = idempotencyKey.current ?? crypto.randomUUID();
+    idempotencyKey.current = key;
+    try {
+      const response = await fetch('/api/v1/orders/solution', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify({ productId, boxQuantity: Number(boxQuantity), delivery: deliveryType === 'DIRECT' ? { deliveryType, recipient, contact, address } : { deliveryType }, memo }),
+      });
+      const payload = await response.json() as { data?: Receipt; error?: { message?: string; code?: string } };
+      if (!response.ok) {
+        if (payload.error?.code === 'IDEMPOTENCY_CONFLICT') idempotencyKey.current = null;
+        throw new Error(payload.error?.message ?? '주문을 접수하지 못했습니다.');
+      }
+      setReceipt(payload.data ?? null);
+      idempotencyKey.current = null;
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '주문을 접수하지 못했습니다. 다시 시도해 주세요.');
+    } finally { setIsSubmitting(false); }
+  }
+
+  return (
+    <section className="lens-order" aria-labelledby="solution-title">
+      <a className="back-link" href="/order">주문 유형 다시 선택</a>
+      <h1 id="solution-title">용액 주문을 입력하세요.</h1>
+      <p className="lens-intro">수량은 BOX 단위의 가상 데이터입니다. 실제 상품 주문이나 재고 확인에 사용하지 마세요.</p>
+      <form className="lens-form" onSubmit={submit}>
+        <label htmlFor="solution-product">가상 상품</label>
+        <select id="solution-product" value={productId} onChange={(event) => setProductId(event.target.value)} required disabled={!products.length}><option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select>
+        <label htmlFor="box-quantity">수량 <span>(BOX)</span><input id="box-quantity" type="number" value={boxQuantity} onChange={(event) => setBoxQuantity(event.target.value)} min="1" max="999" step="1" required /></label>
+        <fieldset><legend>배송 방식</legend><div className="delivery-choice"><label><input type="radio" name="delivery" checked={deliveryType === 'CLINIC'} onChange={() => setDeliveryType('CLINIC')} /> 거래처 수령</label><label><input type="radio" name="delivery" checked={deliveryType === 'DIRECT'} onChange={() => setDeliveryType('DIRECT')} /> 직접 배송</label></div></fieldset>
+        {deliveryType === 'DIRECT' && <div className="delivery-fields"><label>수령인<input value={recipient} onChange={(event) => setRecipient(event.target.value)} maxLength={100} required /></label><label>연락처<input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={30} required /></label><label>주소<input value={address} onChange={(event) => setAddress(event.target.value)} maxLength={300} required /></label></div>}
+        <label htmlFor="solution-memo">메모 <span>(선택)</span></label><textarea id="solution-memo" value={memo} onChange={(event) => setMemo(event.target.value)} maxLength={500} rows={3} />
+        <p className="form-message" data-state={error ? 'error' : receipt ? 'success' : 'idle'} aria-live="polite">{error || (receipt ? `접수번호 ${receipt.orderNo} · ${receipt.status}` : '')}</p>
+        <button className="submit-order" type="submit" disabled={isSubmitting || !products.length}>{isSubmitting ? '주문 접수 중' : '가상 용액 주문 접수'}</button>
+      </form>
+    </section>
+  );
+}
