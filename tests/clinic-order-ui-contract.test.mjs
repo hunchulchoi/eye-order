@@ -25,6 +25,10 @@ test('uses only the scoped read APIs and projects order status safely', () => {
   assert.match(list, /orderNo/);
   assert.match(detail, /\/api\/v1\/orders\/\$\{orderId\}/);
   assert.match(detail, /trackingNo/);
+  assert.match(detail, /\/cancel/);
+  assert.match(detail, /method: 'PATCH'/);
+  assert.match(detail, /version/);
+  assert.match(detail, /load\(\)/);
   assert.doesNotMatch(`${list}\n${detail}`, /price|amount/i);
   assert.match(lensForm, /href="\/orders"/);
   assert.match(solutionForm, /href="\/orders"/);

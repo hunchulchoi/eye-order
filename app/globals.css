@@ -98,6 +98,14 @@ main { display: flex; flex: 1; }
 .order-detail > div { display: grid; grid-template-columns: minmax(7rem, .4fr) 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); }
 .order-detail dt { color: var(--muted); font-size: .875rem; font-weight: 800; }
 .order-detail dd { margin: 0; line-height: 1.6; }
+.clinic-actions { display: grid; gap: 1rem; margin-top: 2rem; padding: 1.25rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.clinic-actions form { display: grid; gap: .5rem; max-width: 560px; }
+.clinic-actions label { font-size: .875rem; font-weight: 800; }
+.clinic-actions textarea { width: 100%; min-height: 88px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; resize: vertical; }
+.clinic-actions textarea:focus-visible, .clinic-actions button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.clinic-actions .submit-order { justify-self: start; }
+.cancel-order { justify-self: start; min-height: 42px; padding: .6rem .8rem; border: 1px solid #be123c; border-radius: .625rem; color: #9f1239; background: #fff1f2; font: inherit; font-weight: 800; cursor: pointer; }
+.cancel-order:disabled { cursor: wait; opacity: .65; }
 .hq-orders { width: min(1180px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
 .hq-orders h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
 .hq-orders > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
