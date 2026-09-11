@@ -16,5 +16,7 @@ test('uses the audited export endpoint, shared filter fields, and a browser down
   assert.match(form, /status/);
   assert.match(form, /URL\.createObjectURL/);
   assert.match(form, /X-Export-Row-Count/);
+  assert.match(form, /useSearchParams/);
+  assert.match(form, /params\.set\('sort', sort\)/);
   assert.match(form, /최대 10,000/);
 });
