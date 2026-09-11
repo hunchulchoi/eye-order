@@ -119,6 +119,8 @@ components:
       required: [productId, eyes, delivery]
       properties:
         productId: { type: string, format: uuid }
+        category: { type: string, enum: [ORDER, EXCHANGE], default: ORDER }
+        exchangeOriginalOrderId: { type: string, format: uuid, description: Required only when category is EXCHANGE; same clinic lens order only. }
         eyes: { type: array, minItems: 1, maxItems: 2, items: { $ref: '#/components/schemas/LensEye' } }
         delivery: { $ref: '#/components/schemas/Delivery' }
     LensEye:
