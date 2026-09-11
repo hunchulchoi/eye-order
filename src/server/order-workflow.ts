@@ -1,0 +1,142 @@
+import 'server-only';
+
+import { randomUUID } from 'node:crypto';
+import { databasePool, withTransaction } from './database';
+import { auditMetadata } from './privacy';
+
+const ORDER_TYPES = new Set(['LENS', 'SOLUTION']);
+const ORDER_STATUSES = new Set(['SUBMITTED', 'CONFIRMED', 'READY', 'SHIPPED', 'CANCELLED']);
+const TRANSITIONS: Record<string, Set<string>> = {
+  SUBMITTED: new Set(['CONFIRMED', 'CANCELLED']),
+  CONFIRMED: new Set(['READY', 'CANCELLED']),
+  READY: new Set(['CANCELLED']),
+};
+const CANCEL_REASON_CODES = new Set(['CLINIC_REQUEST', 'HQ_REQUEST', 'DEMO_CORRECTION']);
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const hqPageSize = 50;
+
+function validation(field?: string) { const error = new Error('VALIDATION_ERROR'); Object.assign(error, { field }); return error; }
+function optionalText(value: unknown, max: number, field: string) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || [...value.trim()].length > max) throw validation(field);
+  return value.trim();
+}
+
+export function parseHqOrderFilters(url: URL) {
+  const type = url.searchParams.get('type') ?? undefined;
+  const status = url.searchParams.get('status') ?? undefined;
+  const from = url.searchParams.get('from') ?? undefined;
+  const to = url.searchParams.get('to') ?? undefined;
+  const page = Number(url.searchParams.get('page') ?? '1');
+  if ((type && !ORDER_TYPES.has(type)) || (status && !ORDER_STATUSES.has(status)) || (from && !datePattern.test(from)) || (to && !datePattern.test(to)) || !Number.isInteger(page) || page < 1 || page > 1000 || (from && to && from > to)) throw validation();
+  return { type, status, from, to, page };
+}
+
+function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
+  const values: unknown[] = [];
+  const conditions: string[] = [];
+  if (filters.type) { values.push(filters.type); conditions.push(`o.type = $${values.length}`); }
+  if (filters.status) { values.push(filters.status); conditions.push(`o.status = $${values.length}`); }
+  if (filters.from) { values.push(filters.from); conditions.push(`o.submitted_at >= $${values.length}::date`); }
+  if (filters.to) { values.push(filters.to); conditions.push(`o.submitted_at < $${values.length}::date + interval '1 day'`); }
+  return { text: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', values };
+}
+
+export async function listHqOrders(filters: ReturnType<typeof parseHqOrderFilters>) {
+  const scope = hqWhere(filters);
+  const values = [...scope.values, hqPageSize, (filters.page - 1) * hqPageSize];
+  const pool = databasePool();
+  const [rows, count] = await Promise.all([
+    pool.query(
+      `SELECT o.id, o.order_no AS "orderNo", c.code AS "clinicCode", c.name AS "clinicName", o.type, o.category,
+              o.product_name_snapshot AS "productName", o.status, o.version, o.submitted_at AS "submittedAt"
+       FROM orders o JOIN clinics c ON c.id = o.clinic_id ${scope.text}
+       ORDER BY o.submitted_at DESC, o.id DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
+      values,
+    ),
+    pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o ${scope.text}`, scope.values),
+  ]);
+  return { data: rows.rows, meta: { page: filters.page, pageSize: hqPageSize, total: Number(count.rows[0].total) } };
+}
+
+export async function getHqOrderDetail(orderId: string) {
+  const pool = databasePool();
+  const order = await pool.query<{
+    id: string; orderNo: string; clinicId: string; clinicName: string; type: 'LENS' | 'SOLUTION'; category: string;
+    productName: string; status: string; version: number; memo: string; submittedAt: string;
+  }>(
+    `SELECT o.id, o.order_no AS "orderNo", o.clinic_id AS "clinicId", c.name AS "clinicName", o.type, o.category,
+            o.product_name_snapshot AS "productName", o.status, o.version, o.memo, o.submitted_at AS "submittedAt"
+     FROM orders o JOIN clinics c ON c.id = o.clinic_id WHERE o.id = $1`, [orderId],
+  );
+  const base = order.rows[0];
+  if (!base) throw new Error('ORDER_NOT_FOUND');
+  const [delivery, shipment, eyes, solution, events] = await Promise.all([
+    pool.query(`SELECT delivery_type AS "deliveryType", recipient, contact, address FROM order_deliveries WHERE order_id = $1`, [orderId]),
+    pool.query(`SELECT carrier, tracking_no AS "trackingNo", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`, [orderId]),
+    base.type === 'LENS' ? pool.query(`SELECT side, base_curve AS "baseCurve", power, diameter, color, engraving FROM lens_eyes WHERE order_id = $1 ORDER BY side`, [orderId]) : Promise.resolve({ rows: [] }),
+    base.type === 'SOLUTION' ? pool.query(`SELECT box_quantity AS "boxQuantity" FROM solution_details WHERE order_id = $1`, [orderId]) : Promise.resolve({ rows: [] }),
+    pool.query(`SELECT action, from_status AS "fromStatus", to_status AS "toStatus", reason, created_at AS "createdAt" FROM order_events WHERE order_id = $1 ORDER BY created_at ASC`, [orderId]),
+  ]);
+  return { ...base, delivery: delivery.rows[0] ?? null, shipment: shipment.rows[0] ?? null, events: events.rows, ...(base.type === 'LENS' ? { eyes: eyes.rows } : { solution: solution.rows[0] ?? null }) };
+}
+
+type TransitionInput = { version: number; toStatus: string; reasonCode?: string };
+function parseTransition(value: unknown): TransitionInput {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw validation();
+  const body = value as Record<string, unknown>;
+  if (!Number.isInteger(body.version) || (typeof body.toStatus !== 'string')) throw validation();
+  if (body.toStatus === 'CANCELLED' && (typeof body.reasonCode !== 'string' || !CANCEL_REASON_CODES.has(body.reasonCode))) throw validation('reasonCode');
+  if (body.toStatus !== 'CANCELLED' && body.reasonCode !== undefined) throw validation('reasonCode');
+  return { version: body.version as number, toStatus: body.toStatus, reasonCode: body.reasonCode as string | undefined };
+}
+
+async function transition(orderId: string, actorId: string, input: TransitionInput, clinicId?: string) {
+  return withTransaction(async (client) => {
+    const found = await client.query<{ status: string; version: number }>(
+      `SELECT status, version FROM orders WHERE id = $1${clinicId ? ' AND clinic_id = $2' : ''}`, clinicId ? [orderId, clinicId] : [orderId],
+    );
+    const current = found.rows[0];
+    if (!current) throw new Error(clinicId ? 'ORDER_NOT_FOUND' : 'ORDER_NOT_FOUND');
+    if (current.version !== input.version) { const error = new Error('VERSION_CONFLICT'); Object.assign(error, { current }); throw error; }
+    if (!TRANSITIONS[current.status]?.has(input.toStatus)) throw new Error('INVALID_TRANSITION');
+    const updated = await client.query<{ status: string; version: number }>(
+      `UPDATE orders SET status = $4, version = version + 1, updated_at = now()
+       WHERE id = $1 AND version = $2 AND status = $3
+       RETURNING status, version`, [orderId, input.version, current.status, input.toStatus],
+    );
+    if (!updated.rows[0]) throw new Error('VERSION_CONFLICT');
+    const audit = auditMetadata({ action: input.toStatus === 'CANCELLED' ? 'ORDER_CANCELLED' : 'ORDER_STATUS_CHANGED', fromStatus: current.status, toStatus: input.toStatus, requestId: `req_demo_${randomUUID()}` });
+    await client.query(
+      `INSERT INTO order_events (order_id, actor_id, actor_role, action, from_status, to_status, reason, request_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [orderId, actorId, clinicId ? 'CLINIC' : 'HQ', audit.action, audit.fromStatus, audit.toStatus, input.reasonCode ?? null, audit.requestId],
+    );
+    return updated.rows[0];
+  });
+}
+
+export async function transitionHqOrder(orderId: string, actorId: string, value: unknown) { return transition(orderId, actorId, parseTransition(value)); }
+
+export async function cancelClinicOrder(orderId: string, clinicId: string, actorId: string, value: unknown) {
+  const parsed = parseTransition({ ...(value as object), toStatus: 'CANCELLED' });
+  return transition(orderId, actorId, parsed, clinicId);
+}
+
+export async function editClinicOrder(orderId: string, clinicId: string, actorId: string, value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw validation();
+  const body = value as Record<string, unknown>;
+  if (!Number.isInteger(body.version)) throw validation('version');
+  const memo = optionalText(body.memo, 500, 'memo');
+  if (memo === undefined) throw validation();
+  return withTransaction(async (client) => {
+    const updated = await client.query<{ status: string; version: number }>(
+      `UPDATE orders SET memo = $4, version = version + 1, updated_at = now()
+       WHERE id = $1 AND clinic_id = $2 AND version = $3 AND status = 'SUBMITTED'
+       RETURNING status, version`, [orderId, clinicId, body.version, memo],
+    );
+    if (!updated.rows[0]) throw new Error('VERSION_CONFLICT');
+    const audit = auditMetadata({ action: 'CLINIC_ORDER_EDITED', requestId: `req_demo_${randomUUID()}` });
+    await client.query(`INSERT INTO order_events (order_id, actor_id, actor_role, action, request_id) VALUES ($1, $2, 'CLINIC', $3, $4)`, [orderId, actorId, audit.action, audit.requestId]);
+    return updated.rows[0];
+  });
+}
