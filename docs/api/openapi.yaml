@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: 눈결 데모 주문 API
+  version: 0.1.0-internal
+  description: Internal demo contract only. No real patient, prescription, payment, inventory, or carrier integration.
+servers:
+  - url: /api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Demo login
+      responses: { '200': { $ref: '#/components/responses/Success' }, '401': { $ref: '#/components/responses/Error' } }
+  /auth/logout:
+    post:
+      summary: End a demo session
+      responses: { '204': { description: Logged out } }
+  /orders/lens:
+    post:
+      summary: Create one lens order for the session clinic
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { $ref: '#/components/requestBodies/LensOrder' }
+      responses: { '201': { $ref: '#/components/responses/Success' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /orders/solution:
+    post:
+      summary: Create one solution order for the session clinic
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { $ref: '#/components/requestBodies/SolutionOrder' }
+      responses: { '201': { $ref: '#/components/responses/Success' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /orders:
+    get:
+      summary: List orders belonging only to the session clinic
+      responses: { '200': { $ref: '#/components/responses/Success' } }
+  /orders/{orderId}:
+    get:
+      summary: Read one order belonging only to the session clinic
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { $ref: '#/components/responses/Success' }, '404': { $ref: '#/components/responses/Error' } }
+    patch:
+      summary: Update a submitted order with optimistic version
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { $ref: '#/components/responses/Success' }, '409': { $ref: '#/components/responses/Error' } }
+  /orders/{orderId}/cancel:
+    post:
+      summary: Cancel a submitted order with optimistic version
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { $ref: '#/components/responses/Success' }, '409': { $ref: '#/components/responses/Error' } }
+  /admin/orders:
+    get:
+      summary: HQ-only filtered order list without price fields
+      responses: { '200': { $ref: '#/components/responses/Success' }, '403': { $ref: '#/components/responses/Error' } }
+  /admin/orders/{orderId}/transitions:
+    post:
+      summary: HQ-only state transition with optimistic version
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { $ref: '#/components/responses/Success' }, '409': { $ref: '#/components/responses/Error' } }
+  /admin/orders/{orderId}/shipment:
+    put:
+      summary: HQ-only demo shipment for READY orders
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+  /admin/orders/{orderId}/corrections:
+    post:
+      summary: HQ-only append-only correction record
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '201': { $ref: '#/components/responses/Success' } }
+  /admin/exports/orders:
+    post:
+      summary: HQ-only XLSX with server-authorized filters
+      responses: { '200': { description: XLSX stream }, '422': { $ref: '#/components/responses/Error' } }
+components:
+  parameters:
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+  requestBodies:
+    LensOrder:
+      required: true
+      content: { application/json: { schema: { $ref: '#/components/schemas/LensOrderInput' } } }
+    SolutionOrder:
+      required: true
+      content: { application/json: { schema: { $ref: '#/components/schemas/SolutionOrderInput' } } }
+  schemas:
+    LensOrderInput:
+      type: object
+      required: [productId, eyes, delivery]
+      properties:
+        productId: { type: string, format: uuid }
+        eyes: { type: array, minItems: 1, maxItems: 2, items: { $ref: '#/components/schemas/LensEye' } }
+        delivery: { $ref: '#/components/schemas/Delivery' }
+    LensEye:
+      type: object
+      required: [side, baseCurve, power, diameter, color]
+      properties:
+        side: { type: string, enum: [R, L] }
+        baseCurve: { type: number, enum: [8, 8.5, 9] }
+        power: { type: number, enum: [-1, 0, 1] }
+        diameter: { type: number, enum: [10, 10.5, 11] }
+        color: { type: string, enum: [CLEAR, BLUE] }
+        engraving: { type: string, maxLength: 20, description: Demo-only engraving; no PII }
+    SolutionOrderInput:
+      type: object
+      required: [productId, boxQuantity, delivery]
+      properties:
+        productId: { type: string, format: uuid }
+        boxQuantity: { type: integer, minimum: 1, maximum: 999 }
+        delivery: { $ref: '#/components/schemas/Delivery' }
+    Delivery:
+      type: object
+      required: [deliveryType]
+      properties:
+        deliveryType: { type: string, enum: [CLINIC, DIRECT] }
+        recipient: { type: string, maxLength: 100 }
+        contact: { type: string, maxLength: 30 }
+        address: { type: string, maxLength: 300 }
+    Error:
+      type: object
+      required: [error, requestId]
+      properties:
+        error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, fieldErrors: { type: array } } }
+        requestId: { type: string }
+  responses:
+    Success: { description: Success }
+    Error: { description: Safe error response, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
