@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg' },
 };
 
-const demoNotice = '데모페이지입니다. 실제 데이터가 아닙니다.';
+const demoNotice = '본 페이지는 서비스 체험 및 테스트를 목적으로 제공되며, 화면의 데이터는 가상의 내용이오니 이용에 참고 부탁드립니다.';
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -27,7 +27,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main-content">{children}</main>
         <footer className="site-footer">
           <p>{demoNotice}</p>
-          <p className="footer-detail">눈결은 주문 흐름 검증을 위한 가상 서비스입니다.</p>
         </footer>
       </body>
     </html>
