@@ -91,6 +91,13 @@ main { display: flex; flex: 1; }
 .order-search input { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
 .order-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .filter-help { grid-column: 1 / -1; margin-top: -.35rem; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.search-suggestions { grid-column: 1 / -1; margin-top: -.25rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.search-suggestions ul { display: grid; padding: 0; margin: 0; list-style: none; }
+.search-suggestions li + li { border-top: 1px solid var(--border); }
+.search-suggestions a { display: grid; grid-template-columns: minmax(9rem, .5fr) 1fr; gap: .35rem 1rem; padding: .75rem 0; color: var(--text); text-decoration: none; }
+.search-suggestions a:hover { color: var(--primary); }
+.search-suggestions a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.search-suggestions span { color: var(--muted); font-size: .875rem; }
 .orders-message { min-height: 2.5em; margin: 1.25rem 0; color: #9f1239; font-weight: 800; line-height: 1.5; }
 .empty-orders { margin: 1.5rem 0; color: var(--muted); }
 .order-list { display: grid; gap: .75rem; padding: 0; margin: 0; list-style: none; }

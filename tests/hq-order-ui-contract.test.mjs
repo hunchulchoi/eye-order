@@ -36,6 +36,9 @@ test('uses the HQ-only list API with filters and no price projection', () => {
   assert.match(list, /params\.set\('to', to\)/);
   assert.match(list, /type="date"/);
   assert.match(list, /250/);
+  assert.match(list, /\/api\/v1\/admin\/search/);
+  assert.match(list, /AbortController/);
+  assert.match(list, /search-suggestions/);
   assert.match(list, /data-status/);
   assert.doesNotMatch(list, /price|amount/i);
 });

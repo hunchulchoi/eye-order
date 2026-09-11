@@ -47,14 +47,18 @@ function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
     values.push(filters.query);
     const queryIndex = values.length;
     conditions.push(`(
+      lower(o.order_no) = lower($${queryIndex})
+      OR left(lower(o.order_no), char_length(lower($${queryIndex}))) = lower($${queryIndex})
+      OR
       regexp_replace(lower(c.name), '\\s', '', 'g') = lower($${queryIndex})
-      OR regexp_replace(lower(c.name), '\\s', '', 'g') LIKE lower($${queryIndex}) || '%'
+      OR left(regexp_replace(lower(c.name), '\\s', '', 'g'), char_length(lower($${queryIndex}))) = lower($${queryIndex})
       OR regexp_replace(lower(o.product_name_snapshot), '\\s', '', 'g') = lower($${queryIndex})
-      OR regexp_replace(lower(o.product_name_snapshot), '\\s', '', 'g') LIKE lower($${queryIndex}) || '%'
+      OR left(regexp_replace(lower(o.product_name_snapshot), '\\s', '', 'g'), char_length(lower($${queryIndex}))) = lower($${queryIndex})
       OR korean_initials(c.name) = $${queryIndex}
-      OR korean_initials(c.name) LIKE $${queryIndex} || '%'
-      OR korean_initials(o.product_name_snapshot) = $${queryIndex}
-      OR korean_initials(o.product_name_snapshot) LIKE $${queryIndex} || '%'
+      OR left(korean_initials(c.name), char_length($${queryIndex})) = $${queryIndex}
+      OR korean_initials(p.name) = $${queryIndex}
+      OR left(korean_initials(p.name), char_length($${queryIndex})) = $${queryIndex}
+      OR (char_length($${queryIndex}) >= 3 AND (o.order_no % $${queryIndex} OR c.name % $${queryIndex} OR p.name % $${queryIndex}))
     )`);
   }
   return { text: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', values };
@@ -68,11 +72,11 @@ export async function listHqOrders(filters: ReturnType<typeof parseHqOrderFilter
     pool.query(
       `SELECT o.id, o.order_no AS "orderNo", c.code AS "clinicCode", c.name AS "clinicName", o.type, o.category,
               o.product_name_snapshot AS "productName", o.status, o.version, o.submitted_at AS "submittedAt"
-       FROM orders o JOIN clinics c ON c.id = o.clinic_id ${scope.text}
+       FROM orders o JOIN clinics c ON c.id = o.clinic_id JOIN products p ON p.id = o.product_id ${scope.text}
        ORDER BY o.submitted_at DESC, o.id DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
       values,
     ),
-    pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o JOIN clinics c ON c.id = o.clinic_id ${scope.text}`, scope.values),
+    pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o JOIN clinics c ON c.id = o.clinic_id JOIN products p ON p.id = o.product_id ${scope.text}`, scope.values),
   ]);
   return { data: rows.rows, meta: { page: filters.page, pageSize: hqPageSize, total: Number(count.rows[0].total) } };
 }

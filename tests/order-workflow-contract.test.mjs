@@ -7,6 +7,9 @@ const adminList = await readFile(new URL('../app/api/v1/admin/orders/route.ts', 
 const transition = await readFile(new URL('../app/api/v1/admin/orders/[orderId]/transitions/route.ts', import.meta.url), 'utf8');
 const clinicEdit = await readFile(new URL('../app/api/v1/orders/[orderId]/route.ts', import.meta.url), 'utf8');
 const cancel = await readFile(new URL('../app/api/v1/orders/[orderId]/cancel/route.ts', import.meta.url), 'utf8');
+const searchRoute = await readFile(new URL('../app/api/v1/admin/search/route.ts', import.meta.url), 'utf8');
+const search = await readFile(new URL('../src/server/hq-search.ts', import.meta.url), 'utf8');
+const searchMigration = await readFile(new URL('../migrations/007_hq_search.up.sql', import.meta.url), 'utf8');
 
 test('keeps HQ search and transitions behind HQ scope and excludes prices', () => {
   assert.match(adminList, /prohibitClinicAccessToHqRoute/);
@@ -18,6 +21,16 @@ test('keeps HQ search and transitions behind HQ scope and excludes prices', () =
   assert.match(workflow, /productName/);
   assert.match(workflow, /SEARCH_QUERY_MINIMUM_LENGTH/);
   assert.doesNotMatch(workflow, /clinic_product_prices|amount|price/i);
+});
+
+test('keeps HQ autocomplete permission-scoped, capped, and backed by trigram indexes', () => {
+  assert.match(searchRoute, /prohibitClinicAccessToHqRoute/);
+  assert.match(search, /maximumResults = 10/);
+  assert.match(search, /minimumCharacters = 2/);
+  assert.doesNotMatch(search, /recipient|contact|address|patient|prescription/i);
+  assert.match(searchMigration, /CREATE EXTENSION IF NOT EXISTS pg_trgm/);
+  assert.match(searchMigration, /gin_trgm_ops/);
+  assert.match(searchMigration, /orders_order_no_trgm_idx/);
 });
 
 test('uses a version-and-status conditional update plus append-only audit event', () => {
