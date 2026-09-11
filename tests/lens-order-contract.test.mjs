@@ -12,7 +12,7 @@ test('creates lens orders only for the session clinic in one transaction', () =>
   assert.match(route, /requireClinic\(session\)/);
   assert.match(route, /idempotency-key/);
   assert.match(route, /IDEMPOTENCY_KEY_REQUIRED/);
-  assert.match(orders, /withTransaction/);
+  assert.match(orders, /createIdempotentOrder/);
   assert.match(orders, /requireActiveProductForOrder/);
   assert.match(orders, /clinic_id/);
   assert.match(orders, /product_name_snapshot/);

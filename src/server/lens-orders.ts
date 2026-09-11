@@ -1,8 +1,9 @@
 import 'server-only';
 
 import { randomUUID } from 'node:crypto';
-import { withTransaction } from './database';
+import type { PoolClient } from 'pg';
 import { requireActiveProductForOrder } from './master-data';
+import { createIdempotentOrder, type OrderReceipt } from './order-idempotency';
 import { auditMetadata, requireDemoRuntime } from './privacy';
 
 type Eye = { side: 'R' | 'L'; baseCurve: number; power: number; diameter: number; color: 'CLEAR' | 'BLUE'; engraving: string };
@@ -52,9 +53,7 @@ export function parseLensOrderInput(value: unknown): LensOrderInput {
   return { productId, category, exchangeOriginalOrderId, eyes, delivery, memo: text(body.memo ?? '', 500, 'memo', false) ?? '' };
 }
 
-export async function createLensOrder(clinicId: string, actorId: string, input: LensOrderInput) {
-  requireDemoRuntime();
-  return withTransaction(async (client) => {
+async function insertLensOrder(client: PoolClient, clinicId: string, actorId: string, input: LensOrderInput): Promise<OrderReceipt> {
     const product = await requireActiveProductForOrder(client, input.productId, 'LENS');
     if (input.category === 'EXCHANGE') {
       const original = await client.query('SELECT id FROM orders WHERE id = $1 AND clinic_id = $2 AND type = \'LENS\'', [input.exchangeOriginalOrderId, clinicId]);
@@ -84,6 +83,10 @@ export async function createLensOrder(clinicId: string, actorId: string, input: 
       `INSERT INTO order_events (order_id, actor_id, actor_role, action, to_status, request_id)
        VALUES ($1, $2, 'CLINIC', $3, $4, $5)`, [order.id, actorId, audit.action, audit.toStatus, audit.requestId],
     );
-    return { id: order.id, orderNo: order.order_no, status: order.status, submittedAt: order.submitted_at };
-  });
+  return { id: order.id, orderNo: order.order_no, status: order.status, submittedAt: order.submitted_at };
+}
+
+export async function createLensOrder(clinicId: string, actorId: string, idempotencyKey: string, input: LensOrderInput) {
+  requireDemoRuntime();
+  return createIdempotentOrder(clinicId, idempotencyKey, { kind: 'LENS', input }, (client) => insertLensOrder(client, clinicId, actorId, input));
 }

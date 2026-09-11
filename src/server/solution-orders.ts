@@ -1,8 +1,9 @@
 import 'server-only';
 
 import { randomUUID } from 'node:crypto';
-import { withTransaction } from './database';
+import type { PoolClient } from 'pg';
 import { requireActiveProductForOrder } from './master-data';
+import { createIdempotentOrder, type OrderReceipt } from './order-idempotency';
 import { auditMetadata, requireDemoRuntime } from './privacy';
 
 type Delivery = { deliveryType: 'CLINIC' | 'DIRECT'; recipient: string | null; contact: string | null; address: string | null };
@@ -35,9 +36,7 @@ export function parseSolutionOrderInput(value: unknown): SolutionOrderInput {
   return { productId, boxQuantity: body.boxQuantity, delivery: delivery(body.delivery), memo: text(body.memo ?? '', 500, 'memo', false) ?? '' };
 }
 
-export async function createSolutionOrder(clinicId: string, actorId: string, input: SolutionOrderInput) {
-  requireDemoRuntime();
-  return withTransaction(async (client) => {
+async function insertSolutionOrder(client: PoolClient, clinicId: string, actorId: string, input: SolutionOrderInput): Promise<OrderReceipt> {
     const product = await requireActiveProductForOrder(client, input.productId, 'SOLUTION');
     const orderNo = `DEMO-SOLUTION-${randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()}`;
     const created = await client.query<{ id: string; order_no: string; status: string; submitted_at: string }>(
@@ -57,6 +56,10 @@ export async function createSolutionOrder(clinicId: string, actorId: string, inp
       `INSERT INTO order_events (order_id, actor_id, actor_role, action, to_status, request_id)
        VALUES ($1, $2, 'CLINIC', $3, $4, $5)`, [order.id, actorId, audit.action, audit.toStatus, audit.requestId],
     );
-    return { id: order.id, orderNo: order.order_no, status: order.status, submittedAt: order.submitted_at };
-  });
+  return { id: order.id, orderNo: order.order_no, status: order.status, submittedAt: order.submitted_at };
+}
+
+export async function createSolutionOrder(clinicId: string, actorId: string, idempotencyKey: string, input: SolutionOrderInput) {
+  requireDemoRuntime();
+  return createIdempotentOrder(clinicId, idempotencyKey, { kind: 'SOLUTION', input }, (client) => insertSolutionOrder(client, clinicId, actorId, input));
 }

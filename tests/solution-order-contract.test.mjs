@@ -10,7 +10,7 @@ test('creates a solution order only for the session clinic in one transaction', 
   assert.match(route, /assertSameOrigin/);
   assert.match(route, /requireClinic\(session\)/);
   assert.match(route, /IDEMPOTENCY_KEY_REQUIRED/);
-  assert.match(orders, /withTransaction/);
+  assert.match(orders, /createIdempotentOrder/);
   assert.match(orders, /requireActiveProductForOrder\(client, input\.productId, 'SOLUTION'\)/);
   assert.match(orders, /INSERT INTO solution_details/);
   assert.match(orders, /auditMetadata/);
