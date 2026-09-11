@@ -6,7 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "db:migrate": "node-pg-migrate up --migration-file-language sql --migrations-dir migrations",
+    "db:seed": "node scripts/seed-demo.mjs",
+    "db:reset": "node scripts/reset-demo.mjs"
   },
   "engines": {
     "node": ">=20.11"

@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const compose = await readFile(new URL('../compose.yaml', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../migrations/001_initial_schema.up.sql', import.meta.url), 'utf8');
+const seed = await readFile(new URL('../scripts/seed-demo.mjs', import.meta.url), 'utf8');
+const reset = await readFile(new URL('../scripts/reset-demo.mjs', import.meta.url), 'utf8');
+
+test('pins local PostgreSQL and waits for it before bootstrap', () => {
+  assert.match(compose, /image: postgres:18\.6/);
+  assert.match(compose, /pg_isready/);
+  assert.match(compose, /condition: service_healthy/);
+  assert.match(compose, /127\.0\.0\.1:\$\{POSTGRES_PORT:-55432\}:5432/);
+  assert.match(compose, /NODE_ENV: production/);
+});
+
+test('uses a migration schema with the demo order constraints', () => {
+  for (const table of ['clinics', 'accounts', 'products', 'orders', 'lens_eyes', 'solution_details', 'order_events', 'idempotency_records']) {
+    assert.match(migration, new RegExp(`CREATE TABLE ${table}`));
+  }
+  assert.match(migration, /CHECK \(box_quantity BETWEEN 1 AND 999\)/);
+  assert.match(migration, /CHECK \(char_length\(engraving\) <= 20\)/);
+  assert.match(migration, /PRIMARY KEY \(clinic_id, key\)/);
+});
+
+test('seeds only deterministic virtual fixtures and blocks unsafe reset execution', () => {
+  assert.match(seed, /clinics: 2, accounts: 4, products: 10, orders: 5/);
+  assert.match(seed, /가상 안과 A/);
+  assert.match(seed, /ON CONFLICT/);
+  assert.match(reset, /NODE_ENV === 'production'/);
+  assert.match(reset, /DEMO_MODE !== 'true'/);
+  assert.match(reset, /timingSafeEqual/);
+  assert.match(reset, /TRUNCATE TABLE/);
+  assert.match(reset, /scripts\/seed-demo\.mjs/);
+});
