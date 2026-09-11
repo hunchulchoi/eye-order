@@ -6,6 +6,8 @@ const listPage = await readFile(new URL('../app/orders/page.tsx', import.meta.ur
 const list = await readFile(new URL('../app/orders/clinic-order-list.tsx', import.meta.url), 'utf8');
 const detailPage = await readFile(new URL('../app/orders/[orderId]/page.tsx', import.meta.url), 'utf8');
 const detail = await readFile(new URL('../app/orders/[orderId]/clinic-order-detail.tsx', import.meta.url), 'utf8');
+const lensForm = await readFile(new URL('../app/order/lens/lens-order-form.tsx', import.meta.url), 'utf8');
+const solutionForm = await readFile(new URL('../app/order/solution/solution-order-form.tsx', import.meta.url), 'utf8');
 
 test('protects clinic order pages with the server session boundary', () => {
   for (const source of [listPage, detailPage]) {
@@ -24,4 +26,6 @@ test('uses only the scoped read APIs and projects order status safely', () => {
   assert.match(detail, /\/api\/v1\/orders\/\$\{orderId\}/);
   assert.match(detail, /trackingNo/);
   assert.doesNotMatch(`${list}\n${detail}`, /price|amount/i);
+  assert.match(lensForm, /href="\/orders"/);
+  assert.match(solutionForm, /href="\/orders"/);
 });

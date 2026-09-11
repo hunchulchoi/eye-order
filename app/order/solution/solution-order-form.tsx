@@ -68,7 +68,7 @@ export function SolutionOrderForm() {
         <fieldset><legend>배송 방식</legend><div className="delivery-choice"><label><input type="radio" name="delivery" checked={deliveryType === 'CLINIC'} onChange={() => setDeliveryType('CLINIC')} /> 거래처 수령</label><label><input type="radio" name="delivery" checked={deliveryType === 'DIRECT'} onChange={() => setDeliveryType('DIRECT')} /> 직접 배송</label></div></fieldset>
         {deliveryType === 'DIRECT' && <div className="delivery-fields"><label>수령인<input value={recipient} onChange={(event) => setRecipient(event.target.value)} maxLength={100} required /></label><label>연락처<input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={30} required /></label><label>주소<input value={address} onChange={(event) => setAddress(event.target.value)} maxLength={300} required /></label></div>}
         <label htmlFor="solution-memo">메모 <span>(선택)</span></label><textarea id="solution-memo" value={memo} onChange={(event) => setMemo(event.target.value)} maxLength={500} rows={3} />
-        <p className="form-message" data-state={error ? 'error' : receipt ? 'success' : 'idle'} aria-live="polite">{error || (receipt ? `접수번호 ${receipt.orderNo} · ${receipt.status}` : '')}</p>
+        <p className="form-message" data-state={error ? 'error' : receipt ? 'success' : 'idle'} aria-live="polite">{error || (receipt ? <>접수번호 {receipt.orderNo} · {receipt.status} · <a href="/orders">내 주문 보기</a></> : '')}</p>
         <button className="submit-order" type="submit" disabled={isSubmitting || !products.length}>{isSubmitting ? '주문 접수 중' : '가상 용액 주문 접수'}</button>
       </form>
     </section>
