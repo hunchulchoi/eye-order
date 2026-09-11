@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const login = await readFile(new URL('../app/login-form.tsx', import.meta.url), 'utf8');
+const page = await readFile(new URL('../app/admin/orders/page.tsx', import.meta.url), 'utf8');
+const list = await readFile(new URL('../app/admin/orders/hq-order-list.tsx', import.meta.url), 'utf8');
+
+test('routes an HQ session to a server-protected HQ order list', () => {
+  assert.match(login, /window\.location\.assign\('\/admin\/orders'\)/);
+  assert.match(page, /await cookies\(\)/);
+  assert.match(page, /session\.role !== 'HQ'/);
+});
+
+test('uses the HQ-only list API with filters and no price projection', () => {
+  assert.match(list, /\/api\/v1\/admin\/orders/);
+  assert.match(list, /clinicName/);
+  assert.match(list, /value="SUBMITTED"/);
+  assert.match(list, /data-status/);
+  assert.doesNotMatch(list, /price|amount/i);
+});

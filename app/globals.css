@@ -98,6 +98,15 @@ main { display: flex; flex: 1; }
 .order-detail > div { display: grid; grid-template-columns: minmax(7rem, .4fr) 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); }
 .order-detail dt { color: var(--muted); font-size: .875rem; font-weight: 800; }
 .order-detail dd { margin: 0; line-height: 1.6; }
+.hq-orders { width: min(1180px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
+.hq-orders h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+.hq-orders > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
+.hq-order-table { overflow-x: auto; margin-top: 1rem; border-top: 1px solid var(--border); }
+.hq-order-table table { min-width: 760px; width: 100%; border-collapse: collapse; text-align: left; }
+.hq-order-table th, .hq-order-table td { padding: 1rem .75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.hq-order-table th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-size: .8125rem; }
+.hq-order-table td { font-size: .9375rem; }
+.hq-order-table small { display: block; margin-top: .25rem; color: var(--primary); font-weight: 800; }
 .login-form:has(.login-message:not(:empty)) .login-message:not(:empty) { padding-top: .125rem; }
 .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: clamp(3rem, 7vw, 6rem); }
 .flow article { min-width: 0; padding: 1.5rem 0; border-top: 1px solid var(--border); }
@@ -110,4 +119,4 @@ main { display: flex; flex: 1; }
 .footer-detail { color: #cbd5e1; }
 @media (max-width: 480px) { .site-header { min-height: 64px; padding: .5rem 1rem; } .brand img { width: 116px; height: 40px; } .brand-context { font-size: .75rem; } .demo-banner { align-items: flex-start; font-size: .8125rem; } }
 @media (max-width: 800px) { .home-intro { grid-template-columns: 1fr; align-items: stretch; } }
-@media (max-width: 640px) { .home, .order-chooser, .lens-order, .clinic-orders { padding-inline: 1rem; } .flow { grid-template-columns: 1fr; gap: 0; } .home-actions { display: grid; grid-template-columns: 1fr; } .login-form { padding: 1.25rem; } .order-type-option { grid-template-columns: 1fr; gap: .5rem; } .order-type-option small { grid-column: auto; } .eye-fields, .order-filters { grid-template-columns: 1fr; } .order-detail > div { grid-template-columns: 1fr; gap: .25rem; } }
+@media (max-width: 640px) { .home, .order-chooser, .lens-order, .clinic-orders, .hq-orders { padding-inline: 1rem; } .flow { grid-template-columns: 1fr; gap: 0; } .home-actions { display: grid; grid-template-columns: 1fr; } .login-form { padding: 1.25rem; } .order-type-option { grid-template-columns: 1fr; gap: .5rem; } .order-type-option small { grid-column: auto; } .eye-fields, .order-filters { grid-template-columns: 1fr; } .order-detail > div { grid-template-columns: 1fr; gap: .25rem; } }
