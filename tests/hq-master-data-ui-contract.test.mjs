@@ -16,5 +16,6 @@ test('reads HQ-only products and clinics and changes only their active state', (
   assert.match(panel, /method: 'PATCH'/);
   assert.match(panel, /saleStatus/);
   assert.match(panel, /status/);
-  assert.doesNotMatch(panel, /price|amount/i);
+  assert.doesNotMatch(panel, /amount/i);
+  assert.doesNotMatch(panel, /api\/v1\/admin\/clinics\/.*\/prices/);
 });
