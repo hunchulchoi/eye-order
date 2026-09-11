@@ -18,6 +18,13 @@ test('keeps non-clinical order limits and status transitions stable', () => {
   assert.deepEqual(baseline.lens.allowedPower, [-1, 0, 1]);
   assert.equal(baseline.solution.box.min, 1);
   assert.equal(baseline.solution.box.max, 999);
+  assert.equal(baseline.solution.orderUnit, 'BOX');
+  assert.equal(baseline.solution.productVolumeUnit, 'mL');
+  assert.equal(baseline.lens.fieldDefinitions.baseCurve.unit, 'mm');
+  assert.equal(baseline.lens.fieldDefinitions.diameter.unit, 'mm');
+  assert.equal(baseline.lens.fieldDefinitions.power.unit, 'D');
+  assert.equal(baseline.lens.fieldDefinitions.color.scope, 'demo-only');
+  assert.equal(baseline.lens.fieldDefinitions.engraving.officialProductTermConfirmed, false);
   assert.equal(baseline.order.maxProductsPerOrder, 1);
   assert.deepEqual(baseline.order.statuses, [
     'SUBMITTED',

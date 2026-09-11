@@ -22,10 +22,19 @@
     "allowedColor": ["CLEAR", "BLUE"],
     "engravingMaxLength": 20,
     "sameProductForBothEyes": true,
-    "maximumEyes": 2
+    "maximumEyes": 2,
+    "fieldDefinitions": {
+      "baseCurve": { "label": "BC (Base Curve)", "unit": "mm", "scope": "demo-only" },
+      "diameter": { "label": "DIA (Diameter)", "unit": "mm", "scope": "demo-only" },
+      "power": { "label": "PWR (Power)", "unit": "D", "scope": "demo-only" },
+      "color": { "label": "가상 색상", "scope": "demo-only" },
+      "engraving": { "label": "가상 각인", "officialProductTermConfirmed": false, "scope": "demo-only" }
+    }
   },
   "solution": {
-    "box": { "min": 1, "max": 999 }
+    "box": { "min": 1, "max": 999 },
+    "orderUnit": "BOX",
+    "productVolumeUnit": "mL"
   },
   "order": {
     "maxProductsPerOrder": 1,
