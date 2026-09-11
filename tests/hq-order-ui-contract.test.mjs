@@ -40,5 +40,8 @@ test('uses the HQ-only list API with filters and no price projection', () => {
   assert.match(list, /AbortController/);
   assert.match(list, /search-suggestions/);
   assert.match(list, /data-status/);
+  assert.match(list, /조건에 맞는 주문이 없습니다/);
+  assert.match(list, /다시 시도/);
+  assert.match(list, /setReload/);
   assert.doesNotMatch(list, /price|amount/i);
 });
