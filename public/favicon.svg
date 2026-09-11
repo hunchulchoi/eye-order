@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">눈결</title>
+  <rect width="64" height="64" rx="16" fill="#0F766E"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5">
+    <path d="M11 32C16 22 24 17 32 17s16 5 21 15c-5 10-13 15-21 15S16 42 11 32Z"/>
+    <path d="M19 32c3-5 8-7 13-7s10 2 13 7c-3 5-8 7-13 7s-10-2-13-7Z"/>
+  </g>
+  <circle cx="32" cy="32" r="4" fill="#fff"/>
+</svg>

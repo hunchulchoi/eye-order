@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 96" role="img" aria-labelledby="title desc">
+  <title id="title">눈결</title>
+  <desc id="desc">가상 안과 거래처 주문 서비스 눈결의 로고</desc>
+  <g fill="none" stroke="#0F766E" stroke-linecap="round" stroke-width="9">
+    <path d="M16 48C27 28 45 18 64 18s37 10 48 30c-11 20-29 30-48 30S27 68 16 48Z"/>
+    <path d="M36 48c7-10 16-15 28-15s21 5 28 15c-7 10-16 15-28 15S43 58 36 48Z"/>
+  </g>
+  <circle cx="64" cy="48" r="8" fill="#0F766E"/>
+  <path fill="#0D9488" d="M100 17h12v12h-12z" transform="rotate(45 106 23)"/>
+  <text x="136" y="63" fill="#0F172A" font-family="'Noto Sans KR','Apple SD Gothic Neo',sans-serif" font-size="47" font-weight="750" letter-spacing="-3">눈결</text>
+</svg>
