@@ -113,6 +113,9 @@ main { display: flex; flex: 1; }
 .shipment-form h2, .event-title { margin: 0 0 .25rem; font-size: 1.25rem; }
 .shipment-form label { display: grid; gap: .35rem; font-size: .875rem; font-weight: 800; }
 .shipment-form input { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.shipment-form select, .cancel-control select { min-height: 44px; padding: .6rem .7rem; border: 1px solid #94a3b8; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.cancel-control { display: grid; gap: .5rem; max-width: 300px; color: var(--muted); font-size: .875rem; font-weight: 800; }
+.cancel-control button { min-height: 40px; border: 1px solid #be123c; border-radius: .625rem; color: #9f1239; background: #fff1f2; font: inherit; font-weight: 800; cursor: pointer; }
 .event-title { margin-top: 2.5rem; }
 .event-list { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .event-list li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .875rem 0; border-top: 1px solid var(--border); }

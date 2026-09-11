@@ -19,7 +19,9 @@ test('keeps HQ transitions, shipment, and conflict reload inside the existing pr
   assert.match(detail, /\/api\/v1\/admin\/orders\/\$\{orderId\}/);
   assert.match(detail, /\/transitions/);
   assert.match(detail, /\/shipment/);
+  assert.match(detail, /\/corrections/);
   assert.match(detail, /version/);
+  assert.match(detail, /reasonCode/);
   assert.match(detail, /load\(\)/);
   assert.match(detail, /trackingNo/);
 });
