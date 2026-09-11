@@ -14,8 +14,10 @@ const TRANSITIONS: Record<string, Set<string>> = {
 const CANCEL_REASON_CODES = new Set(['CLINIC_REQUEST', 'HQ_REQUEST', 'DEMO_CORRECTION']);
 const CORRECTION_REASON_CODES = new Set(['TRACKING_CORRECTION', 'DEMO_CORRECTION']);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const hqPageSize = 50;
+const allowedPageSizes = new Set([20, 50, 100]);
+const allowedSortFields = new Map([['submittedAt', 'o.submitted_at'], ['orderNo', 'o.order_no'], ['clinicName', 'c.name'], ['productName', 'o.product_name_snapshot'], ['status', 'o.status']]);
 export const SEARCH_QUERY_MINIMUM_LENGTH = 2;
+export type HqOrderFilters = { type?: string; status?: string; from?: string; to?: string; query?: string; page: number; pageSize: number; sort: Array<{ field: string; direction: 'asc' | 'desc' }> };
 
 function validation(field?: string) { const error = new Error('VALIDATION_ERROR'); Object.assign(error, { field }); return error; }
 function optionalText(value: unknown, max: number, field: string) {
@@ -24,7 +26,7 @@ function optionalText(value: unknown, max: number, field: string) {
   return value.trim();
 }
 
-export function parseHqOrderFilters(url: URL) {
+export function parseHqOrderFilters(url: URL): HqOrderFilters {
   const type = url.searchParams.get('type') ?? undefined;
   const status = url.searchParams.get('status') ?? undefined;
   const from = url.searchParams.get('from') ?? undefined;
@@ -32,11 +34,17 @@ export function parseHqOrderFilters(url: URL) {
   const searchText = url.searchParams.get('q')?.replaceAll(/\s+/g, '') ?? '';
   const query = searchText || undefined;
   const page = Number(url.searchParams.get('page') ?? '1');
-  if ((type && !ORDER_TYPES.has(type)) || (status && !ORDER_STATUSES.has(status)) || (from && !datePattern.test(from)) || (to && !datePattern.test(to)) || (query && ([...query].length < SEARCH_QUERY_MINIMUM_LENGTH || [...query].length > 100)) || !Number.isInteger(page) || page < 1 || page > 1000 || (from && to && from > to)) throw validation();
-  return { type, status, from, to, query, page };
+  const pageSize = Number(url.searchParams.get('pageSize') ?? '20');
+  const sort = (url.searchParams.get('sort') ?? 'submittedAt:desc').split(',').map((part) => {
+    const [field, direction] = part.split(':');
+    if (!field || (direction !== 'asc' && direction !== 'desc') || !allowedSortFields.has(field)) throw validation('sort');
+    return { field, direction } as { field: string; direction: 'asc' | 'desc' };
+  });
+  if (!sort.length || sort.length > 3 || new Set(sort.map((entry) => entry.field)).size !== sort.length || (type && !ORDER_TYPES.has(type)) || (status && !ORDER_STATUSES.has(status)) || (from && !datePattern.test(from)) || (to && !datePattern.test(to)) || (query && ([...query].length < SEARCH_QUERY_MINIMUM_LENGTH || [...query].length > 100)) || !Number.isInteger(page) || page < 1 || page > 1000 || !allowedPageSizes.has(pageSize) || (from && to && from > to)) throw validation();
+  return { type, status, from, to, query, page, pageSize, sort };
 }
 
-function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
+export function hqOrderScope(filters: HqOrderFilters) {
   const values: unknown[] = [];
   const conditions: string[] = [];
   if (filters.type) { values.push(filters.type); conditions.push(`o.type = $${values.length}`); }
@@ -64,21 +72,25 @@ function hqWhere(filters: ReturnType<typeof parseHqOrderFilters>) {
   return { text: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', values };
 }
 
-export async function listHqOrders(filters: ReturnType<typeof parseHqOrderFilters>) {
-  const scope = hqWhere(filters);
-  const values = [...scope.values, hqPageSize, (filters.page - 1) * hqPageSize];
+export function hqOrderSort(filters: HqOrderFilters) {
+  return `${filters.sort.map(({ field, direction }) => `${allowedSortFields.get(field)} ${direction.toUpperCase()}`).join(', ')}, o.id DESC`;
+}
+
+export async function listHqOrders(filters: HqOrderFilters) {
+  const scope = hqOrderScope(filters);
+  const values = [...scope.values, filters.pageSize, (filters.page - 1) * filters.pageSize];
   const pool = databasePool();
   const [rows, count] = await Promise.all([
     pool.query(
       `SELECT o.id, o.order_no AS "orderNo", c.code AS "clinicCode", c.name AS "clinicName", o.type, o.category,
               o.product_name_snapshot AS "productName", o.status, o.version, o.submitted_at AS "submittedAt"
        FROM orders o JOIN clinics c ON c.id = o.clinic_id JOIN products p ON p.id = o.product_id ${scope.text}
-       ORDER BY o.submitted_at DESC, o.id DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
+       ORDER BY ${hqOrderSort(filters)} LIMIT $${values.length - 1} OFFSET $${values.length}`,
       values,
     ),
     pool.query<{ total: string }>(`SELECT count(*) AS total FROM orders o JOIN clinics c ON c.id = o.clinic_id JOIN products p ON p.id = o.product_id ${scope.text}`, scope.values),
   ]);
-  return { data: rows.rows, meta: { page: filters.page, pageSize: hqPageSize, total: Number(count.rows[0].total) } };
+  return { data: rows.rows, meta: { page: filters.page, pageSize: filters.pageSize, total: Number(count.rows[0].total) } };
 }
 
 export async function getHqOrderDetail(orderId: string) {

@@ -20,6 +20,9 @@ test('keeps HQ search and transitions behind HQ scope and excludes prices', () =
   assert.match(workflow, /clinicName/);
   assert.match(workflow, /productName/);
   assert.match(workflow, /SEARCH_QUERY_MINIMUM_LENGTH/);
+  assert.match(workflow, /allowedPageSizes/);
+  assert.match(workflow, /allowedSortFields/);
+  assert.match(workflow, /hqOrderSort/);
   assert.doesNotMatch(workflow, /clinic_product_prices|amount|price/i);
 });
 

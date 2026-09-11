@@ -18,6 +18,8 @@ test('uses formula escaping, text tracking values, shared filters, and export au
   assert.match(source, /escapeSpreadsheetFormula/);
   assert.match(source, /trackingNo/);
   assert.match(source, /INSERT INTO export_audits/);
+  assert.match(source, /hqOrderScope/);
+  assert.match(source, /hqOrderSort/);
   assert.match(source, /filters jsonb|filters, row_count/);
   assert.doesNotMatch(source, /clinic_product_prices|amount|price/i);
 });

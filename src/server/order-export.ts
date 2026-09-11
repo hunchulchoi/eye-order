@@ -3,23 +3,13 @@ import 'server-only';
 import ExcelJS from 'exceljs';
 import { databasePool, withTransaction } from './database';
 import { escapeSpreadsheetFormula } from './export-safety.js';
+import { hqOrderScope, hqOrderSort, type HqOrderFilters } from './order-workflow';
 
 const MAX_ROWS = 10_000;
-type Filters = { type?: string; status?: string; from?: string; to?: string };
-
-function scope(filters: Filters) {
-  const values: unknown[] = [];
-  const conditions: string[] = [];
-  if (filters.type) { values.push(filters.type); conditions.push(`o.type = $${values.length}`); }
-  if (filters.status) { values.push(filters.status); conditions.push(`o.status = $${values.length}`); }
-  if (filters.from) { values.push(filters.from); conditions.push(`o.submitted_at >= $${values.length}::date`); }
-  if (filters.to) { values.push(filters.to); conditions.push(`o.submitted_at < $${values.length}::date + interval '1 day'`); }
-  return { text: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', values };
-}
 const safe = (value: unknown) => escapeSpreadsheetFormula(value);
 
-export async function exportOrders(actorId: string, filters: Filters) {
-  const where = scope(filters);
+export async function exportOrders(actorId: string, filters: HqOrderFilters) {
+  const where = hqOrderScope(filters);
   const rows = await databasePool().query<{
     id: string; type: 'LENS' | 'SOLUTION'; orderNo: string; clinicName: string; productName: string; status: string; submittedAt: string;
     deliveryType: string; recipient: string | null; contact: string | null; address: string | null; carrier: string | null; trackingNo: string | null;
@@ -28,9 +18,9 @@ export async function exportOrders(actorId: string, filters: Filters) {
     `SELECT o.id, o.type, o.order_no AS "orderNo", c.name AS "clinicName", o.product_name_snapshot AS "productName", o.status, o.submitted_at AS "submittedAt",
             d.delivery_type AS "deliveryType", d.recipient, d.contact, d.address, s.carrier, s.tracking_no AS "trackingNo",
             e.side, e.base_curve::text AS "baseCurve", e.power::text AS power, e.diameter::text AS diameter, e.color, e.engraving, sd.box_quantity AS "boxQuantity"
-     FROM orders o JOIN clinics c ON c.id=o.clinic_id JOIN order_deliveries d ON d.order_id=o.id
+     FROM orders o JOIN clinics c ON c.id=o.clinic_id JOIN products p ON p.id = o.product_id JOIN order_deliveries d ON d.order_id=o.id
      LEFT JOIN shipments s ON s.order_id=o.id LEFT JOIN lens_eyes e ON e.order_id=o.id LEFT JOIN solution_details sd ON sd.order_id=o.id
-     ${where.text} ORDER BY o.submitted_at DESC, o.id, e.side LIMIT ${MAX_ROWS + 1}`,
+     ${where.text} ORDER BY ${hqOrderSort(filters)}, e.side LIMIT ${MAX_ROWS + 1}`,
     where.values,
   );
   const ids = new Set(rows.rows.map((row) => row.id));
