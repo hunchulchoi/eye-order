@@ -20,6 +20,12 @@ test('protects clinic order pages with the server session boundary', () => {
 test('uses only the scoped read APIs and projects order status safely', () => {
   assert.match(list, /\/api\/v1\/orders/);
   assert.match(list, /params\.set\('type', type\)/);
+  assert.match(list, /params\.set\('from', from\)/);
+  assert.match(list, /params\.set\('to', to\)/);
+  assert.match(list, /type="date"/);
+  assert.match(list, /setPage\(\(current\) => current \+ 1\)/);
+  assert.match(list, /이전 20건/);
+  assert.match(list, /다음 20건/);
   assert.match(list, /value="LENS"/);
   assert.match(list, /value="SUBMITTED"/);
   assert.match(list, /orderNo/);
