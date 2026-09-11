@@ -20,3 +20,9 @@ test('keeps the virtual brand mark free of product or service claims', async () 
   const logo = await readFile(files[0], 'utf8');
   assert.doesNotMatch(logo, /ORDER DESK|CLINIC|LENS/i);
 });
+
+test('uses an eyeglass frame for the favicon instead of an eye motif', async () => {
+  const favicon = await readFile(files[1], 'utf8');
+  assert.match(favicon, /안경/);
+  assert.match(favicon, /rx="10"/);
+});
