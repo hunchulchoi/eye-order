@@ -26,6 +26,7 @@ services:
     environment: &app_environment
       NODE_ENV: development
       DEMO_MODE: "true"
+      DEMO_SEED_PASSWORD: ${DEMO_SEED_PASSWORD:?set-a-local-demo-password-in-.env}
       DATABASE_URL: postgresql://${POSTGRES_USER:-eye_order}:${POSTGRES_PASSWORD:-eye_order_dev}@postgres:5432/${POSTGRES_DB:-eye_order}
     depends_on:
       postgres:
@@ -39,6 +40,7 @@ services:
     environment:
       <<: *app_environment
       NODE_ENV: production
+      AUTH_COOKIE_SECURE: "false"
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:

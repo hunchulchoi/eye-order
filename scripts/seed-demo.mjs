@@ -16,7 +16,12 @@ const ids = {
   solution1: '00000000-0000-4000-8000-000000000201',
 };
 
-const demoPasswordHash = crypto.createHash('sha256').update('eye-order-demo-seed-not-a-password').digest('hex');
+const demoSeedPassword = process.env.DEMO_SEED_PASSWORD;
+if (!demoSeedPassword || demoSeedPassword.length < 12) {
+  throw new Error('DEMO_SEED_PASSWORD must be a local secret of at least 12 characters.');
+}
+const demoPasswordSalt = crypto.randomBytes(16);
+const demoPasswordHash = `scrypt$${demoPasswordSalt.toString('base64url')}$${crypto.scryptSync(demoSeedPassword, demoPasswordSalt, 64).toString('base64url')}`;
 const lensOptions = JSON.stringify({ baseCurve: [8, 8.5, 9], power: [-1, 0, 1], diameter: [10, 10.5, 11], color: ['CLEAR', 'BLUE'], engravingMaxLength: 20, scope: 'demo-only' });
 const pool = new Pool({ connectionString: databaseUrl, max: 1 });
 
@@ -33,7 +38,7 @@ async function seed() {
       ($2, 'demo-clinic-a', $4, 'CLINIC', $5, 'ACTIVE'),
       ($3, 'demo-clinic-b', $4, 'CLINIC', $6, 'ACTIVE'),
       ('00000000-0000-4000-8000-0000000000b3', 'demo-clinic-b-suspended', $4, 'CLINIC', $6, 'SUSPENDED')
-      ON CONFLICT (login_id) DO UPDATE SET status = EXCLUDED.status, updated_at = now()`, [ids.hq, ids.accountA, ids.accountB, demoPasswordHash, ids.clinicA, ids.clinicB]);
+      ON CONFLICT (login_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, status = EXCLUDED.status, updated_at = now()`, [ids.hq, ids.accountA, ids.accountB, demoPasswordHash, ids.clinicA, ids.clinicB]);
     for (let number = 1; number <= 6; number += 1) {
       const id = number === 1 ? ids.lens1 : `00000000-0000-4000-8000-00000000010${number}`;
       await client.query(`INSERT INTO products (id, type, name, sale_status, option_profile)

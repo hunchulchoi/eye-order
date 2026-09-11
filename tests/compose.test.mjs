@@ -28,6 +28,8 @@ test('seeds only deterministic virtual fixtures and blocks unsafe reset executio
   assert.match(seed, /clinics: 2, accounts: 4, products: 10, orders: 5/);
   assert.match(seed, /가상 안과 A/);
   assert.match(seed, /ON CONFLICT/);
+  assert.match(seed, /crypto\.scryptSync/);
+  assert.doesNotMatch(seed, /eye-order-demo-seed-not-a-password/);
   assert.match(reset, /NODE_ENV === 'production'/);
   assert.match(reset, /DEMO_MODE !== 'true'/);
   assert.match(reset, /timingSafeEqual/);
