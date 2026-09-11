@@ -48,6 +48,41 @@ paths:
     get:
       summary: HQ-only filtered order list without price fields
       responses: { '200': { $ref: '#/components/responses/Success' }, '403': { $ref: '#/components/responses/Error' } }
+  /admin/clinics:
+    get:
+      summary: HQ-only clinic master list; no order or price projection
+      responses: { '200': { $ref: '#/components/responses/Success' }, '403': { $ref: '#/components/responses/Error' } }
+    post:
+      summary: Create a demo clinic master record
+      responses: { '201': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+  /admin/clinics/{clinicId}:
+    patch:
+      summary: HQ-only clinic name/code update or suspension; suspension blocks new sessions/orders
+      responses: { '200': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+    delete:
+      summary: Delete only a clinic with no account, price, or order history
+      responses: { '204': { description: Deleted }, '409': { $ref: '#/components/responses/Error' } }
+  /admin/clinics/{clinicId}/prices:
+    get:
+      summary: HQ-only recorded price list; never available to clinic or order projections
+      responses: { '200': { $ref: '#/components/responses/Success' }, '403': { $ref: '#/components/responses/Error' } }
+    put:
+      summary: Create or replace one HQ-only recorded clinic product price
+      responses: { '200': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+  /admin/products:
+    get:
+      summary: HQ-only product master list without price fields
+      responses: { '200': { $ref: '#/components/responses/Success' }, '403': { $ref: '#/components/responses/Error' } }
+    post:
+      summary: Create a demo product master record
+      responses: { '201': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+  /admin/products/{productId}:
+    patch:
+      summary: HQ-only product update or sale suspension; suspended products cannot be newly ordered
+      responses: { '200': { $ref: '#/components/responses/Success' }, '422': { $ref: '#/components/responses/Error' } }
+    delete:
+      summary: Delete only a product with no order or recorded-price history
+      responses: { '204': { description: Deleted }, '409': { $ref: '#/components/responses/Error' } }
   /admin/orders/{orderId}/transitions:
     post:
       summary: HQ-only state transition with optimistic version
