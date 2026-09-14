@@ -13,6 +13,8 @@ test('uses the .env-configured shared PostgreSQL database and never purges it at
   assert.match(compose, /DATABASE_URL: \$\{DATABASE_URL:\?set-the-shared-postgres-database-url-in-\.env\}/);
   assert.match(compose, /npm run db:migrate && npm run db:seed/);
   assert.doesNotMatch(compose, /npm run db:purge/);
+  assert.match(compose, /POSTGRES_NETWORK:-postgres_default/);
+  assert.match(compose, /shared-postgres/);
   assert.match(compose, /NODE_ENV: production/);
 });
 
@@ -22,7 +24,8 @@ test('uses the .env-configured shared MinIO-compatible store for demo product im
   assert.match(compose, /S3_ENDPOINT: \$\{S3_ENDPOINT:\?set-the-shared-minio-endpoint-in-\.env\}/);
   assert.match(compose, /S3_ACCESS_KEY_ID: \$\{S3_ACCESS_KEY_ID:\?set-the-shared-minio-access-key-in-\.env\}/);
   assert.match(compose, /S3_SECRET_ACCESS_KEY: \$\{S3_SECRET_ACCESS_KEY:\?set-the-shared-minio-secret-in-\.env\}/);
-  assert.match(compose, /host\.docker\.internal:host-gateway/);
+  assert.match(compose, /MINIO_NETWORK:-minio_default/);
+  assert.match(compose, /shared-minio/);
 });
 
 test('uses a migration schema with the demo order constraints', () => {

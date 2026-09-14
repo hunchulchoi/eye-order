@@ -10,7 +10,7 @@ docker compose up --build
 ```
 
 - 앱: `http://localhost:3000`
-- PostgreSQL과 MinIO/S3는 Compose가 생성하지 않는다. 앱 컨테이너에서 도달 가능한 `DATABASE_URL`, `S3_ENDPOINT` 및 S3 자격 증명을 `.env` 또는 Portainer 환경 변수에 제공한다.
+- PostgreSQL과 MinIO/S3는 Compose가 생성하지 않는다. 앱은 기본값으로 외부 `postgres_default` 네트워크의 `postgres`, `minio_default` 네트워크의 `minio`에 연결한다. 다른 네트워크를 쓰면 `POSTGRES_NETWORK`, `MINIO_NETWORK`을 바꾸고, `DATABASE_URL`과 `S3_ENDPOINT`에도 그 컨테이너 DNS 이름을 사용한다. 컨테이너 안에서는 `localhost`를 사용하지 않는다.
 - `bootstrap` 서비스는 SQL migration과 결정적 demo seed를 수행한다. 공용 DB의 기존 가상 데이터를 자동 삭제하지 않는다.
 - seed 내용은 가상 안과 A/B, 본사/중지 가상 계정, 렌즈 6개·용액 4개, 주문 상태 5종이다. 가상 데이터임을 화면 안내와 DB의 `is_demo` 값으로 명시한다.
 - 본사 상품 관리에서 JPEG·PNG·WebP(최대 5MiB)를 등록할 수 있다. MinIO 접속 키는 서버 컨테이너에만 있으며, 로그인 세션 없는 이미지 조회는 거부된다.

@@ -12,6 +12,8 @@ services:
       DEMO_SEED_PASSWORD: ${DEMO_SEED_PASSWORD:?set-a-local-demo-password-in-.env}
       DATABASE_URL: ${DATABASE_URL:?set-the-shared-postgres-database-url-in-.env}
     restart: "no"
+    networks:
+      - shared-postgres
 
   app:
     build:
@@ -30,8 +32,17 @@ services:
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
     ports:
       - "${APP_PORT:-3000}:3000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       bootstrap:
         condition: service_completed_successfully
+    networks:
+      - shared-postgres
+      - shared-minio
+
+networks:
+  shared-postgres:
+    external: true
+    name: ${POSTGRES_NETWORK:-postgres_default}
+  shared-minio:
+    external: true
+    name: ${MINIO_NETWORK:-minio_default}
