@@ -7,11 +7,12 @@ const migration = await readFile(new URL('../migrations/001_initial_schema.up.sq
 const seed = await readFile(new URL('../scripts/seed-demo.mjs', import.meta.url), 'utf8');
 const reset = await readFile(new URL('../scripts/reset-demo.mjs', import.meta.url), 'utf8');
 
-test('pins local PostgreSQL and waits for it before bootstrap', () => {
-  assert.match(compose, /image: postgres:18\.6/);
-  assert.match(compose, /pg_isready/);
-  assert.match(compose, /condition: service_healthy/);
-  assert.match(compose, /127\.0\.0\.1:\$\{POSTGRES_PORT:-55432\}:5432/);
+test('uses the .env-configured shared PostgreSQL database and never purges it at bootstrap', () => {
+  assert.doesNotMatch(compose, /\n  postgres:/);
+  assert.doesNotMatch(compose, /\nvolumes:\n\s+postgres-data:/);
+  assert.match(compose, /DATABASE_URL: \$\{DATABASE_URL:\?set-the-shared-postgres-database-url-in-\.env\}/);
+  assert.match(compose, /npm run db:migrate && npm run db:seed/);
+  assert.doesNotMatch(compose, /npm run db:purge/);
   assert.match(compose, /NODE_ENV: production/);
 });
 

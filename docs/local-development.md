@@ -1,6 +1,6 @@
 # 로컬 데모 실행
 
-이 프로젝트는 가상 주문 시연 전용이다. `.env`와 Compose 환경변수에 실제 환자·처방·상용 DB·MinIO 비밀값을 넣지 않는다. `NEXT_PUBLIC_` 접두사가 붙은 비밀값은 허용하지 않는다.
+이 프로젝트는 가상 주문 시연 전용이다. Compose는 `.env`의 전용 가상-demo PostgreSQL·MinIO/S3를 사용한다. 실제 환자·처방·상용 DB·MinIO 비밀값을 넣지 않는다. `NEXT_PUBLIC_` 접두사가 붙은 비밀값은 허용하지 않는다.
 
 ## 시작
 
@@ -10,9 +10,8 @@ docker compose up --build
 ```
 
 - 앱: `http://localhost:3000`
-- PostgreSQL 18.6은 로컬호스트의 기본 `55432` 포트에만 바인딩된다.
-- MinIO 호환 상품 이미지 저장소는 로컬호스트의 기본 `59000` 포트(콘솔 `59001`)에만 바인딩되며, Compose가 전용 demo 버킷을 자동 생성한다.
-- `bootstrap` 서비스는 DB healthcheck 뒤 SQL migration과 결정적 demo seed를 한 번 수행한다.
+- PostgreSQL과 MinIO/S3는 Compose가 생성하지 않는다. 앱 컨테이너에서 도달 가능한 `DATABASE_URL`, `S3_ENDPOINT` 및 S3 자격 증명을 `.env` 또는 Portainer 환경 변수에 제공한다.
+- `bootstrap` 서비스는 SQL migration과 결정적 demo seed를 수행한다. 공용 DB의 기존 가상 데이터를 자동 삭제하지 않는다.
 - seed 내용은 가상 안과 A/B, 본사/중지 가상 계정, 렌즈 6개·용액 4개, 주문 상태 5종이다. 가상 데이터임을 화면 안내와 DB의 `is_demo` 값으로 명시한다.
 - 본사 상품 관리에서 JPEG·PNG·WebP(최대 5MiB)를 등록할 수 있다. MinIO 접속 키는 서버 컨테이너에만 있으며, 로그인 세션 없는 이미지 조회는 거부된다.
 
@@ -20,11 +19,11 @@ docker compose up --build
 
 ```bash
 docker compose up --build --abort-on-container-exit bootstrap
-docker compose exec postgres psql -U eye_order -d eye_order -c "SELECT type, count(*) FROM products GROUP BY type ORDER BY type"
-docker compose exec postgres psql -U eye_order -d eye_order -c "SELECT status, count(*) FROM orders GROUP BY status ORDER BY status"
+psql "$DATABASE_URL" -c "SELECT type, count(*) FROM products GROUP BY type ORDER BY type"
+psql "$DATABASE_URL" -c "SELECT status, count(*) FROM orders GROUP BY status ORDER BY status"
 ```
 
-완전히 새 개발 데이터가 필요하면 `docker compose down -v` 후 다시 시작한다. 이 명령은 **로컬 named volume의 demo 데이터만 삭제**하므로 대상 확인 없이 운영 환경에서 사용하면 안 된다.
+완전히 새 가상 데이터가 필요하면 공용 DB의 대상·백업·승인을 확인한 뒤 별도 관리자 reset 절차를 실행한다. `docker compose down -v`는 공용 DB 데이터를 지우지 않으며 초기화 수단으로 사용하지 않는다.
 
 ## reset 정책
 

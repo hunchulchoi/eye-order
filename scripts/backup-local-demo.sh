@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# This command is deliberately limited to the local, virtual-data Compose demo.
+# This command is deliberately limited to the virtual-data demo database.
 if [[ "${DEMO_MODE:-}" != "true" || "${NODE_ENV:-development}" == "production" ]]; then
   echo 'Local demo backup is blocked outside DEMO_MODE=true development.' >&2
   exit 1
 fi
-: "${DEMO_SEED_PASSWORD:?Set DEMO_SEED_PASSWORD for the local Compose configuration.}"
+: "${DEMO_SEED_PASSWORD:?Set DEMO_SEED_PASSWORD for the demo configuration.}"
+: "${DATABASE_URL:?Set DATABASE_URL for the shared PostgreSQL database.}"
 
 umask 077
 backup_dir="${BACKUP_DIR:-./var/backups}"
@@ -21,7 +22,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker compose exec -T postgres sh -ceu 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$staging_file"
+pg_dump "$DATABASE_URL" -Fc > "$staging_file"
 test -s "$staging_file"
 mv "$staging_file" "$backup_file"
 trap - EXIT
@@ -35,4 +36,4 @@ find "$backup_dir" -maxdepth 1 -name 'eye-order-*.dump' -type f -printf '%T@ %p\
       [[ -n "$obsolete_file" ]] && rm -f -- "$obsolete_file"
     done
 
-printf 'Local demo backup created: %s\n' "$backup_file"
+printf 'Virtual demo backup created: %s\n' "$backup_file"
