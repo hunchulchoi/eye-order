@@ -1,6 +1,6 @@
 # T17 회귀 검증 기록
 
-상태: 내부 데모 검증 · 고객 승인/운영 성능·보안 인증 아님 · 2026-09-11
+상태: 내부 데모 검증 · 고객 승인/운영 성능·보안 인증 아님 · 2026-09-14
 
 ## 실행 기준
 
@@ -23,9 +23,18 @@
 | TC11 | 가상 데이터·보존 | `privacy-retention-contract.test.mjs` | 30일 주문/90일 감사 시간 이동 파기 | 통과 |
 | TC12 | 재현 가능한 Compose | `compose.test.mjs` | migration/seed/bootstrap 재현 | 통과 |
 
+## 새 볼륨 Compose 재현 증거
+
+사용자 승인 후 로컬 MVP Compose의 `postgres-data`와 `minio-data`만 삭제하고 새 볼륨에서 `docker compose up -d --build`를 실행했다. 이전 중단 시도에서 남은 빈 컨테이너는 제거한 뒤 동일한 새 볼륨으로 다시 기동했다.
+
+- bootstrap이 migration 001~007을 적용하고 demo retention purge 후 가상 seed를 완료했다.
+- PostgreSQL 확인: migrations 7, clinics 2, accounts 4, products 10, orders 5, order events 5.
+- PostgreSQL·MinIO healthcheck가 통과했고 앱 루트는 HTTP 200으로 응답했다.
+
+이는 로컬 MVP 초기화 재현 결과이며 운영 배포·가용성·보안 인증을 뜻하지 않는다.
+
 ## 미주장 범위와 후속
 
-- 기존 Compose 볼륨을 제거한 **완전히 빈 로컬 볼륨**에서 bootstrap·migration·seed를 다시 검증하는 절차는 아직 실행하지 않았다. 현재 데모 볼륨 삭제는 되돌릴 수 없는 변경이므로, 사용자 승인 후에만 T17의 최종 완료 증거로 수행한다.
 - 부하, 지연시간, 브라우저 호환성, 접근성 감사, 침투 테스트, 백업 복구는 이 기록의 통과 범위가 아니다.
 - 실제 고객 Excel 양식·실제 제품·실제 개인정보를 사용하거나 일치한다고 주장하지 않는다.
 - 운영 배포 전에는 T18/T19와 별도의 운영 승인·보안 검토가 필요하다.
