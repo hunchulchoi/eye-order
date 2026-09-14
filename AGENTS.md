@@ -10,9 +10,10 @@ These rules apply to every implementation task in this repository, including wor
 
 ## Plane tracking
 
-1. Before starting an assigned Plane work item, read its description, acceptance criteria, and linked project documents.
-2. Keep Plane current throughout the work: add a concise start/progress comment when useful, record decisions and blockers, and update status only when the stated completion evidence exists.
-3. On completion, leave links or references to the implementation, tests, and relevant documentation in the Plane work item.
+1. Before implementing a new feature or modifying an existing feature, create a Plane issue that defines the scope and acceptance criteria, and perform the work against that issue.
+2. Before starting an assigned Plane work item, read its description, acceptance criteria, and linked project documents.
+3. Keep Plane current throughout the work: add a concise start/progress comment when useful, record decisions and blockers, and update status only when the stated completion evidence exists.
+4. On completion, leave links or references to the implementation, tests, and relevant documentation in the Plane work item.
 
 ## Collaboration
 
