@@ -16,6 +16,7 @@ export function sessionCookieSecure() { return process.env.NODE_ENV === 'product
 export function sessionCookieName() { return sessionCookieSecure() ? '__Host-eye-order-session' : 'eye-order-session'; }
 
 export function assertSameOrigin(request: Request) {
+  if (process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production') return;
   const origin = request.headers.get('origin');
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   const protocol = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
