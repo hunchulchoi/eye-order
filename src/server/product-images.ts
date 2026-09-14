@@ -9,15 +9,17 @@ const maximumBytes = 5 * 1024 * 1024;
 function storageConfig() {
   const endpoint = process.env.S3_ENDPOINT;
   const bucket = process.env.S3_BUCKET;
-  const accessKeyId = process.env.S3_ACCESS_KEY;
-  const secretAccessKey = process.env.S3_SECRET_KEY;
+  const accessKeyId = process.env.S3_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+  const region = process.env.S3_REGION ?? 'us-east-1';
+  const forcePathStyle = process.env.S3_FORCE_PATH_STYLE !== 'false';
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) throw new Error('IMAGE_STORAGE_UNAVAILABLE');
-  return { endpoint, bucket, accessKeyId, secretAccessKey };
+  return { endpoint, bucket, accessKeyId, secretAccessKey, region, forcePathStyle };
 }
 
 function storage() {
   const config = storageConfig();
-  return { bucket: config.bucket, client: new S3Client({ endpoint: config.endpoint, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey } }) };
+  return { bucket: config.bucket, client: new S3Client({ endpoint: config.endpoint, region: config.region, forcePathStyle: config.forcePathStyle, credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey } }) };
 }
 
 async function ensureBucket(client: S3Client, bucket: string) {

@@ -15,10 +15,13 @@ test('pins local PostgreSQL and waits for it before bootstrap', () => {
   assert.match(compose, /NODE_ENV: production/);
 });
 
-test('uses a local MinIO-compatible store for demo product images only', () => {
-  assert.match(compose, /minio\/minio:RELEASE\.2025-04-22T22-12-26Z/);
-  assert.match(compose, /S3_ENDPOINT: http:\/\/minio:9000/);
-  assert.match(compose, /minio-data:\/data/);
+test('uses the .env-configured shared MinIO-compatible store for demo product images only', () => {
+  assert.doesNotMatch(compose, /\n  minio:/);
+  assert.doesNotMatch(compose, /minio-data/);
+  assert.match(compose, /S3_ENDPOINT: \$\{S3_ENDPOINT:\?set-the-shared-minio-endpoint-in-\.env\}/);
+  assert.match(compose, /S3_ACCESS_KEY_ID: \$\{S3_ACCESS_KEY_ID:\?set-the-shared-minio-access-key-in-\.env\}/);
+  assert.match(compose, /S3_SECRET_ACCESS_KEY: \$\{S3_SECRET_ACCESS_KEY:\?set-the-shared-minio-secret-in-\.env\}/);
+  assert.match(compose, /host\.docker\.internal:host-gateway/);
 });
 
 test('uses a migration schema with the demo order constraints', () => {

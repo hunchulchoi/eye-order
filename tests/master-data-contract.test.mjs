@@ -48,6 +48,6 @@ test('keeps product image uploads inside the HQ boundary and serves them only to
   assert.match(productImage, /image\/png/);
   assert.match(productImage, /image\/webp/);
   assert.match(productImage, /products\/\$\{productId\}\/thumbnail/);
-  assert.match(productImage, /S3_SECRET_KEY/);
+  assert.match(productImage, /S3_SECRET_ACCESS_KEY/);
   assert.doesNotMatch(productImage, /NEXT_PUBLIC_/);
 });
