@@ -28,6 +28,16 @@ test('uses the .env-configured shared MinIO-compatible store for demo product im
   assert.match(compose, /shared-minio/);
 });
 
+test('routes the app through Traefik with TLS and one-hour Sablier wake-up', () => {
+  assert.match(compose, /TRAEFIK_NETWORK:-traefik_default/);
+  assert.match(compose, /Host\(`eye-order\.devfor\.link`\)/);
+  assert.match(compose, /traefik\.http\.routers\.eye-order\.tls\.certresolver: "letsencrypt"/);
+  assert.match(compose, /traefik\.http\.services\.eye-order\.loadbalancer\.server\.port: "3000"/);
+  assert.match(compose, /traefik\.http\.middlewares\.eye-order-sablier\.plugin\.sablier\.group: "eye-order"/);
+  assert.match(compose, /sablier\.enable: "true"/);
+  assert.match(compose, /sablier\.group: "eye-order"/);
+});
+
 test('uses a migration schema with the demo order constraints', () => {
   for (const table of ['clinics', 'accounts', 'products', 'orders', 'lens_eyes', 'solution_details', 'order_events', 'idempotency_records']) {
     assert.match(migration, new RegExp(`CREATE TABLE ${table}`));

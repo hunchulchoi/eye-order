@@ -32,12 +32,31 @@ services:
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
     ports:
       - "${APP_PORT:-3000}:3000"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "traefik_default"
+      traefik.docker.allownonrunning: "true"
+      traefik.http.routers.eye-order.rule: "Host(`eye-order.devfor.link`)"
+      traefik.http.routers.eye-order.entrypoints: "websecure"
+      traefik.http.routers.eye-order.tls: "true"
+      traefik.http.routers.eye-order.tls.certresolver: "letsencrypt"
+      traefik.http.routers.eye-order.middlewares: "eye-order-sablier@docker"
+      traefik.http.services.eye-order.loadbalancer.server.port: "3000"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.sablierUrl: "http://sablier:10000"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.group: "eye-order"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.sessionDuration: "1h"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.ignoreUserAgent: "(?i)uptime-kuma"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.dynamic.theme: "wakeup-ko"
+      traefik.http.middlewares.eye-order-sablier.plugin.sablier.dynamic.displayName: "eye-order.devfor.link"
+      sablier.enable: "true"
+      sablier.group: "eye-order"
     depends_on:
       bootstrap:
         condition: service_completed_successfully
     networks:
       - shared-postgres
       - shared-minio
+      - traefik
 
 networks:
   shared-postgres:
@@ -46,3 +65,6 @@ networks:
   shared-minio:
     external: true
     name: ${MINIO_NETWORK:-minio_default}
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_default}
