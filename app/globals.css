@@ -151,6 +151,8 @@ main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .84), rgb(240 
 .hq-orders { width: min(1180px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
 .hq-orders h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
 .hq-orders > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
+.hq-orders .order-filters .order-search { grid-column: auto; max-width: 360px; }
+.hq-orders .order-filters .order-search input { min-height: 40px; padding-block: .5rem; }
 .hq-order-table { overflow-x: auto; margin-top: 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); box-shadow: 0 1px 2px rgb(16 24 40 / .06); }
 .hq-order-table table { min-width: 760px; width: 100%; border-collapse: collapse; text-align: left; }
 .hq-order-table th, .hq-order-table td { padding: 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
