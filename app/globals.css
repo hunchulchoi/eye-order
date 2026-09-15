@@ -32,10 +32,11 @@ a { color: inherit; }
 .site-header { display: flex; align-items: center; justify-content: space-between; min-height: 72px; max-width: 1180px; margin: 0 auto; padding: .75rem 1.5rem; }
 .brand { display: inline-flex; align-items: center; min-height: 48px; }
 .brand img { display: block; width: 139px; height: 48px; }
+.site-header:has(+ main > .home) .brand img { content: url('/brand/noongyeol-logo-teal.svg'); }
 .brand-context { color: var(--muted); font-size: .875rem; font-weight: 700; }
 main { display: flex; flex: 1; }
-main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .55), rgb(240 253 250 / .45)), url('/brand/lab-hero-photo.jpg') center / cover no-repeat; }
-.home { width: min(1120px, 100%); margin: auto; padding: clamp(3rem, 8vw, 7rem) 1.5rem; }
+main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .84), rgb(240 253 250 / .8)), url('/brand/lab-hero-photo.jpg') center / cover no-repeat; }
+.home { --primary: #0f766e; --primary-hover: #115e59; --focus: #0d9488; --notice-bg: #ecfdf5; --notice-text: #134e4a; width: min(1120px, 100%); margin: auto; padding: clamp(3rem, 8vw, 7rem) 1.5rem; }
 .home-intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr); align-items: end; gap: clamp(2rem, 7vw, 7rem); }
 .home-copy { max-width: 720px; }
 .home h1 { margin: 0; font-size: clamp(2.55rem, 7vw, 5.5rem); line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
@@ -47,13 +48,18 @@ main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .55), rgb(240 
 .login-heading p { margin: .5rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .login-form label { margin-top: .5rem; font-size: .875rem; font-weight: 800; }
 .login-form input { min-height: 46px; width: 100%; padding: .625rem .75rem; border: 1px solid #d0d5dd; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
-.login-form input:focus-visible, .login-form button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.home .login-form input { border-color: #94a3b8; }
+.home .login-form input:focus-visible, .home .login-form button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.home .login-form button { box-shadow: 0 8px 22px rgb(15 118 110 / .18); }
+.home .login-form button:hover:not(:disabled) { box-shadow: 0 12px 28px rgb(15 118 110 / .26); }
 .login-form button { min-height: 48px; margin-top: .75rem; padding: .75rem 1rem; border: 0; border-radius: .75rem; color: #fff; background: var(--primary); font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 8px 22px rgb(70 95 255 / .18); transition: all .35s var(--ease-spring); }
 .login-form button:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 12px 28px rgb(70 95 255 / .26); }
 .login-form button:active:not(:disabled) { transform: scale(.98); }
 .login-form button:disabled { cursor: wait; opacity: .7; }
 .login-message { min-height: 2.9em; margin: .5rem 0 0; color: var(--danger-text); font-size: .875rem; font-weight: 700; line-height: 1.45; }
 .login-message[data-state="success"] { color: var(--success); }
+.home .login-message { color: #9f1239; }
+.home .login-message[data-state="success"] { color: #166534; }
 .demo-logins { display: grid; gap: .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .demo-logins > span { color: var(--muted); font-size: .8125rem; font-weight: 700; }
 .demo-logins > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
