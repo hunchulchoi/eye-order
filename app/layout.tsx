@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { sessionCookieName } from '../src/server/auth';
 import './globals.css';
+import { LogoutButton } from './logout-button';
 
 export const metadata: Metadata = {
   title: '눈결',
@@ -9,7 +12,8 @@ export const metadata: Metadata = {
 
 const demoNotice = '본 페이지는 서비스 체험 및 테스트를 목적으로 제공되며, 화면의 데이터는 가상의 내용이오니 이용에 참고 부탁드립니다';
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const hasSession = (await cookies()).has(sessionCookieName());
   return (
     <html lang="ko">
       <link
@@ -28,7 +32,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <a className="brand" href="/" aria-label="눈결 홈">
             <img src="/brand/noongyeol-logo.svg" alt="눈결" width="139" height="48" />
           </a>
-          <span className="brand-context">시연 · 가상 브랜드</span>
+          <div className="header-actions">
+            <span className="brand-context">시연 · 가상 브랜드</span>
+            <LogoutButton hasSession={hasSession} />
+          </div>
         </header>
         <main id="main-content">{children}</main>
         <footer className="site-footer">
