@@ -186,10 +186,11 @@ main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .84), rgb(240 
 .event-list li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .875rem 0; border-top: 1px solid var(--border); }
 .event-list span, .event-list time { color: var(--muted); font-size: .875rem; }
 .event-list time { grid-column: 1 / -1; }
-.master-data { width: min(1100px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
+.master-data { width: min(1100px, 100%); margin: auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; overflow-x: clip; }
 .master-data h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
 .master-data > p { margin: 1rem 0 0; color: var(--muted); line-height: 1.75; }
 .master-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; margin-top: 2.5rem; }
+.master-columns, .master-columns > section { min-width: 0; }
 .master-columns h2 { margin: 0; font-size: 1.25rem; }
 .master-create { display: grid; gap: .75rem; margin-top: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .master-create label { display: grid; gap: .35rem; color: var(--text); font-size: .875rem; font-weight: 800; }
@@ -197,6 +198,7 @@ main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .84), rgb(240 
 .master-create input:focus-visible, .master-create select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .master-create .submit-order { justify-self: start; }
 .data-table { overflow-x: auto; margin-top: 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); box-shadow: 0 1px 2px rgb(16 24 40 / .06); }
+.master-data .data-table { max-width: 100%; }
 .data-table table { min-width: 560px; width: 100%; border-collapse: collapse; text-align: left; }
 .data-table th, .data-table td { padding: .875rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .data-table thead tr { background: #f9fafb; }
@@ -213,6 +215,7 @@ main:has(> .home) { background: linear-gradient(rgb(248 250 252 / .84), rgb(240 
 .table-filter { margin-top: 1.25rem; }
 .table-filter label { display: grid; gap: .35rem; max-width: 320px; color: var(--text); font-size: .875rem; font-weight: 800; }
 .table-filter input { min-height: 40px; padding: .5rem .7rem; border: 1px solid #d0d5dd; border-radius: .625rem; color: var(--text); background: var(--surface); font: inherit; }
+.field-error { margin: -.35rem 0 0; color: var(--danger-text); font-size: .875rem; font-weight: 700; }
 .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .row-action { min-height: 38px; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: .5rem; color: var(--notice-text); background: var(--notice-bg); font: inherit; font-size: .875rem; font-weight: 800; cursor: pointer; transition: all .3s var(--ease-spring); }
 .row-action:hover:not(:disabled) { border-color: var(--primary); }

@@ -16,8 +16,10 @@ export function SolutionOrderForm() {
   const [memo, setMemo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [productError, setProductError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const productSelect = useRef<HTMLSelectElement>(null);
   const selectedProduct = products.find((product) => product.id === productId);
 
   useEffect(() => {
@@ -35,6 +37,11 @@ export function SolutionOrderForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
+    if (!productId) {
+      setProductError('상품을 선택해 주세요.');
+      productSelect.current?.focus();
+      return;
+    }
     setError('');
     setReceipt(null);
     setIsSubmitting(true);
@@ -64,7 +71,8 @@ export function SolutionOrderForm() {
       <p className="lens-intro">수량은 BOX 단위의 가상 데이터입니다. 실제 상품 주문이나 재고 확인에 사용하지 마세요.</p>
       <form className="lens-form" onSubmit={submit}>
         <label htmlFor="solution-product">가상 상품</label>
-        <select id="solution-product" value={productId} onChange={(event) => setProductId(event.target.value)} required disabled={!products.length}><option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select>
+        <select ref={productSelect} id="solution-product" value={productId} onChange={(event) => { setProductId(event.target.value); setProductError(''); }} required disabled={!products.length} aria-invalid={Boolean(productError)} aria-describedby={productError ? 'solution-product-error' : undefined}><option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select>
+        {productError && <p id="solution-product-error" className="field-error" role="alert">{productError}</p>}
         {selectedProduct?.imageUrl && <div className="selected-product-image"><img src={selectedProduct.imageUrl} alt="" width="72" height="72" /><span>{selectedProduct.name}의 가상 상품 이미지</span></div>}
         <label htmlFor="box-quantity">수량 <span>(BOX)</span><input id="box-quantity" type="number" value={boxQuantity} onChange={(event) => setBoxQuantity(event.target.value)} min="1" max="999" step="1" required /></label>
         <fieldset><legend>배송 방식</legend><div className="delivery-choice"><label><input type="radio" name="delivery" checked={deliveryType === 'CLINIC'} onChange={() => setDeliveryType('CLINIC')} /> 거래처 수령</label><label><input type="radio" name="delivery" checked={deliveryType === 'DIRECT'} onChange={() => setDeliveryType('DIRECT')} /> 직접 배송</label></div></fieldset>

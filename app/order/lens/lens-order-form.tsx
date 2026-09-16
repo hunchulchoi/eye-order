@@ -23,8 +23,10 @@ export function LensOrderForm() {
   const [memo, setMemo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [productError, setProductError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const productSelect = useRef<HTMLSelectElement>(null);
   const selectedProduct = products.find((product) => product.id === productId);
 
   useEffect(() => {
@@ -47,6 +49,11 @@ export function LensOrderForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
+    if (!productId) {
+      setProductError('상품을 선택해 주세요.');
+      productSelect.current?.focus();
+      return;
+    }
     setError('');
     setReceipt(null);
     setIsSubmitting(true);
@@ -80,9 +87,10 @@ export function LensOrderForm() {
       <p className="lens-intro">모든 선택값은 비임상 가상 데이터입니다. 실제 처방 또는 주문 판단에 사용하지 마세요.</p>
       <form className="lens-form" onSubmit={submit}>
         <label htmlFor="lens-product">가상 상품</label>
-        <select id="lens-product" value={productId} onChange={(event) => setProductId(event.target.value)} required disabled={!products.length}>
+        <select ref={productSelect} id="lens-product" value={productId} onChange={(event) => { setProductId(event.target.value); setProductError(''); }} required disabled={!products.length} aria-invalid={Boolean(productError)} aria-describedby={productError ? 'lens-product-error' : undefined}>
           <option value="">상품을 선택하세요</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
         </select>
+        {productError && <p id="lens-product-error" className="field-error" role="alert">{productError}</p>}
         {selectedProduct?.imageUrl && <div className="selected-product-image"><img src={selectedProduct.imageUrl} alt="" width="72" height="72" /><span>{selectedProduct.name}의 가상 상품 이미지</span></div>}
         <fieldset><legend>입력할 눈</legend><label className="check-label"><input type="checkbox" checked={includeLeft} onChange={(event) => setIncludeLeft(event.target.checked)} /> 양안 입력</label></fieldset>
         <EyeFields title="오른쪽 눈 (R)" eye={right} onChange={(field, value) => updateEye('right', field, value)} />
