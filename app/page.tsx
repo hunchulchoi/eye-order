@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import { LoginForm } from './login-form';
+
+export const metadata: Metadata = { title: '로그인', description: '눈결 가상 거래처 주문 시연에 로그인합니다.', openGraph: { title: '눈결 로그인', description: '가상 거래처 주문 시연에 로그인합니다.', url: '/' } };
 
 export default function Home() {
   return (

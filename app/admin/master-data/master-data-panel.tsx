@@ -13,7 +13,7 @@ function DataTable<T>({ table, label }: { table: Table<T>; label: string }) {
   </table></div>;
 }
 
-export function MasterDataPanel() {
+export function MasterDataPanel({ scope }: { scope: 'clinics' | 'products' }) {
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState('');
@@ -27,13 +27,13 @@ export function MasterDataPanel() {
   const [productSorting, setProductSorting] = useState<SortingState>([]);
   const [productQuery, setProductQuery] = useState('');
   async function load() {
-    const [clinicResponse, productResponse] = await Promise.all([fetch('/api/v1/admin/clinics', { credentials: 'same-origin' }), fetch('/api/v1/admin/products', { credentials: 'same-origin' })]);
-    const clinicsPayload = await clinicResponse.json() as { data?: Clinic[]; error?: { message?: string } };
-    const productsPayload = await productResponse.json() as { data?: Product[]; error?: { message?: string } };
-    if (!clinicResponse.ok || !productResponse.ok) throw new Error(clinicsPayload.error?.message ?? productsPayload.error?.message ?? '기준정보를 불러오지 못했습니다.');
-    setClinics(clinicsPayload.data ?? []); setProducts(productsPayload.data ?? []);
+    const response = await fetch(`/api/v1/admin/${scope}`, { credentials: 'same-origin' });
+    const payload = await response.json() as { data?: Clinic[] | Product[]; error?: { message?: string } };
+    if (!response.ok) throw new Error(payload.error?.message ?? '기준정보를 불러오지 못했습니다.');
+    if (scope === 'clinics') setClinics((payload.data ?? []) as Clinic[]);
+    else setProducts((payload.data ?? []) as Product[]);
   }
-  useEffect(() => { load().catch((caught) => setError(caught instanceof Error ? caught.message : '기준정보를 불러오지 못했습니다.')); }, []);
+  useEffect(() => { load().catch((caught) => setError(caught instanceof Error ? caught.message : '기준정보를 불러오지 못했습니다.')); }, [scope]);
   async function patch(kind: 'clinics' | 'products', id: string, payload: object) {
     setBusy(id); setError('');
     try {
@@ -87,12 +87,13 @@ export function MasterDataPanel() {
 
   return <section className="master-data" aria-labelledby="master-title">
     <a className="back-link" href="/admin/orders">주문 현황으로 돌아가기</a>
-    <h1 id="master-title">거래처와 상품을 관리하세요.</h1>
+    <nav className="hq-nav" aria-label="본사 기준정보 메뉴"><a href="/admin/clinics" aria-current={scope === 'clinics' ? 'page' : undefined}>거래처 관리</a><a href="/admin/products" aria-current={scope === 'products' ? 'page' : undefined}>상품 관리</a></nav>
+    <h1 id="master-title">{scope === 'clinics' ? '거래처를 관리하세요.' : '상품을 관리하세요.'}</h1>
     <p>본사 전용 가상 기준정보입니다. 상태를 중지하면 새 로그인 또는 새 주문이 제한될 수 있습니다.</p>
     <p><a className="back-link" href="/admin/prices">기록용 단가 관리</a> · <a className="back-link" href="/admin/accounts">가상 계정 관리</a></p>
     <p className="orders-message" aria-live="polite">{error}</p>
     <div className="master-columns">
-      <section>
+      {scope === 'clinics' && <section>
         <h2>거래처</h2>
         <form className="master-create" onSubmit={(event) => create(event, 'clinics')}>
           <label>거래처 코드<input value={clinicCode} onChange={(event) => setClinicCode(event.target.value)} maxLength={40} required /></label>
@@ -102,8 +103,8 @@ export function MasterDataPanel() {
         <div className="table-filter"><label>거래처 검색<input value={clinicQuery} onChange={(event) => setClinicQuery(event.target.value)} placeholder="이름 또는 코드 검색" /></label></div>
         <DataTable table={clinicTable} label="거래처 목록" />
         {clinics.length > 0 && clinicTable.getRowModel().rows.length === 0 && <p className="empty-orders">조건에 맞는 거래처가 없습니다.</p>}
-      </section>
-      <section>
+      </section>}
+      {scope === 'products' && <section>
         <h2>상품</h2>
         <form className="master-create" onSubmit={(event) => create(event, 'products')}>
           <label>상품 유형<select value={productType} onChange={(event) => setProductType(event.target.value as Product['type'])}><option value="LENS">렌즈</option><option value="SOLUTION">용액</option></select></label>
@@ -113,7 +114,7 @@ export function MasterDataPanel() {
         <div className="table-filter"><label>상품 검색<input value={productQuery} onChange={(event) => setProductQuery(event.target.value)} placeholder="상품명 또는 유형 검색" /></label></div>
         <DataTable table={productTable} label="상품 목록" />
         {products.length > 0 && productTable.getRowModel().rows.length === 0 && <p className="empty-orders">조건에 맞는 상품이 없습니다.</p>}
-      </section>
+      </section>}
     </div>
   </section>;
 }

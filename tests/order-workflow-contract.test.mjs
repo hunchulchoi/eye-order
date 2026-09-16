@@ -10,6 +10,8 @@ const cancel = await readFile(new URL('../app/api/v1/orders/[orderId]/cancel/rou
 const searchRoute = await readFile(new URL('../app/api/v1/admin/search/route.ts', import.meta.url), 'utf8');
 const search = await readFile(new URL('../src/server/hq-search.ts', import.meta.url), 'utf8');
 const searchMigration = await readFile(new URL('../migrations/007_hq_search.up.sql', import.meta.url), 'utf8');
+const hqDetail = await readFile(new URL('../app/admin/orders/[orderId]/hq-order-detail.tsx', import.meta.url), 'utf8');
+const clinicDetail = await readFile(new URL('../app/orders/[orderId]/clinic-order-detail.tsx', import.meta.url), 'utf8');
 
 test('keeps HQ search and transitions behind HQ scope and excludes prices', () => {
   assert.match(adminList, /prohibitClinicAccessToHqRoute/);
@@ -59,4 +61,17 @@ test('limits clinic modification and cancellation to its own submitted orders', 
   assert.match(workflow, /status = 'SUBMITTED'/);
   assert.match(cancel, /cancelClinicOrder/);
   assert.match(workflow, /!Number\.isInteger\(body\.version\)/);
+  assert.match(clinicDetail, /cancellableStatuses\.has\(order\.status\)/);
+  assert.match(clinicDetail, /\['SUBMITTED', 'CONFIRMED', 'READY'\]/);
+});
+
+test('exposes an HQ audit trail with actor, time, and the recorded change', () => {
+  assert.match(workflow, /LEFT JOIN accounts a ON a\.id = e\.actor_id/);
+  assert.match(workflow, /a\.login_id/);
+  assert.match(workflow, /from_status AS "fromStatus"/);
+  assert.match(workflow, /reason, e\.actor_role AS "actorRole"/);
+  assert.match(hqDetail, /처리자:/);
+  assert.match(hqDetail, /event\.fromStatus/);
+  assert.match(hqDetail, /event\.reason/);
+  assert.match(hqDetail, /event\.createdAt/);
 });

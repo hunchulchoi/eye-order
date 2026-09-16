@@ -110,7 +110,10 @@ export async function getHqOrderDetail(orderId: string) {
     pool.query(`SELECT carrier, tracking_no AS "trackingNo", shipped_at AS "shippedAt" FROM shipments WHERE order_id = $1`, [orderId]),
     base.type === 'LENS' ? pool.query(`SELECT side, base_curve AS "baseCurve", power, diameter, color, engraving FROM lens_eyes WHERE order_id = $1 ORDER BY side`, [orderId]) : Promise.resolve({ rows: [] }),
     base.type === 'SOLUTION' ? pool.query(`SELECT box_quantity AS "boxQuantity" FROM solution_details WHERE order_id = $1`, [orderId]) : Promise.resolve({ rows: [] }),
-    pool.query(`SELECT action, from_status AS "fromStatus", to_status AS "toStatus", reason, created_at AS "createdAt" FROM order_events WHERE order_id = $1 ORDER BY created_at ASC`, [orderId]),
+    pool.query(`SELECT e.action, e.from_status AS "fromStatus", e.to_status AS "toStatus", e.reason, e.actor_role AS "actorRole",
+                       COALESCE(a.login_id, '시스템') AS actor, e.created_at AS "createdAt"
+                FROM order_events e LEFT JOIN accounts a ON a.id = e.actor_id
+                WHERE e.order_id = $1 ORDER BY e.created_at ASC`, [orderId]),
   ]);
   return { ...base, delivery: delivery.rows[0] ?? null, shipment: shipment.rows[0] ?? null, events: events.rows, ...(base.type === 'LENS' ? { eyes: eyes.rows } : { solution: solution.rows[0] ?? null }) };
 }

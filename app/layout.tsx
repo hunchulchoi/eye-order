@@ -5,9 +5,11 @@ import './globals.css';
 import { LogoutButton } from './logout-button';
 
 export const metadata: Metadata = {
-  title: '눈결',
+  metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
+  title: { default: '눈결', template: '%s | 눈결' },
   description: '가상 안과 거래처 주문 시연',
   icons: { icon: '/favicon.svg' },
+  openGraph: { type: 'website', locale: 'ko_KR', title: '눈결', description: '가상 안과 거래처 주문 시연', url: '/', images: [{ url: '/brand/noongyeol-og.svg', width: 1200, height: 630, alt: '눈결 안경 로고' }] },
 };
 
 const demoNotice = '본 페이지는 서비스 체험 및 테스트를 목적으로 제공되며, 화면의 데이터는 가상의 내용이오니 이용에 참고 부탁드립니다';
